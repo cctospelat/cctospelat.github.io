@@ -55,3 +55,8 @@ Generated at build time from the content collections (no manual upkeep):
 - `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` (with `hreflang` alternates)
 - `src/components/StructuredData.astro`: schema.org JSON-LD (`SportsOrganization` + one `SportsEvent` per race), injected through the layout's `head` slot. Club facts (email, founding year, location) live in `CLUB` in `src/data/site.ts`
 - `Layout.astro` emits canonical, `hreflang`, Open Graph and a link to `/llms.txt`
+
+### Deployment
+
+- The public site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`
+- Netlify only builds the pull request previews (`netlify.toml`); it takes the Node version from `.nvmrc` and pnpm from `packageManager`
