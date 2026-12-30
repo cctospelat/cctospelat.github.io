@@ -102,7 +102,7 @@ if (!hero) {
 
   .photo {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 870 / 575;
     margin-top: clamp(2rem, 4vw, 3.5rem);
     object-fit: cover;
     clip-path: polygon(0 0, 100% 6%, 100% 100%, 0 100%);
@@ -114,7 +114,8 @@ if (!hero) {
       font-size: min(14vw, 11.6rem);
     }
     .photo {
-      aspect-ratio: 1694 / 623;
+      /* Trims sky and ground, keeping the whole group in frame */
+      aspect-ratio: 2.3;
       clip-path: polygon(0 0, 100% 9%, 100% 100%, 0 100%);
     }
   }
