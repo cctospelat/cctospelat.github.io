@@ -44,7 +44,7 @@ Races live in `src/data/carreras.json` (`MM-DD` dates repeated every year, share
 - All images in `src/assets` are WebP (SVG for vector logos); only the favicons in `public/` are PNG/ICO.
 - Content photos live in `src/assets/fotos/content/...` and are referenced from frontmatter as `/fotos/content/...` (no `src/assets` prefix). `src/utils/images.ts#resolveImage` maps that path to the imported asset (build fails if missing); render them with `src/components/ui/ContentImage.astro` so Astro outputs optimized WebP with `srcset`.
 - Fixed images (logos, kit photos) are imported directly and rendered with `astro:assets` `<Image>`.
-- `public/` only holds files served verbatim at the root path: favicons. The site is deployed to `https://cctospelat.github.io` with no base path.
+- `public/` only holds files served verbatim at the root path: favicons. The site is served at `https://cctospelat.com` (GitHub Pages custom domain; `cctospelat.github.io` redirects to it) with no base path.
 - Fonts (Sofia Sans for text, Sofia Sans Extra Condensed italic for headings) are self-hosted via Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font>` in the layout).
 
 ### Adding Content

@@ -36,7 +36,6 @@ const events = carreras.map((race) => ({
   sport: 'Running',
   location: { '@type': 'Place', name: race.location },
   ...(race.url && { url: race.url }),
-  organizer: { '@id': organization['@id'] },
 }));
 
 const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, ...events] };

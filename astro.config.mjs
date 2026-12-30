@@ -3,7 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://cctospelat.github.io',
+  site: 'https://cctospelat.com',
   // The CSS is small: inlining it saves a render-blocking request.
   build: { inlineStylesheets: 'always' },
   i18n: {

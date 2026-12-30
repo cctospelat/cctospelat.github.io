@@ -117,7 +117,11 @@ button {
 /* On a first load, sections below the hero are laid out only when they get near the screen (see Layout.astro) */
 .lazy-sections main > section:not(:first-child) {
   content-visibility: auto;
-  contain-intrinsic-size: auto 60rem;
+  /* Never shorter than the real sections, or their contents would overlap the next one */
+  contain-intrinsic-size: auto 200rem;
+}
+.lazy-sections main > :is(#entrenamiento, #calendario) {
+  contain-intrinsic-size: auto 430rem;
 }
 
 /* Shared classes */
