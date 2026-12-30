@@ -12,7 +12,7 @@ pnpm preview      # Preview the production build locally
 
 ## Architecture
 
-This is an **Astro 7** static site for the C.C. Tospelat running club, using **Tailwind CSS v4** (via `@tailwindcss/vite`) and TypeScript. Dependencies are managed with **pnpm** (see `packageManager` in `package.json`).
+This is an **Astro 7** static site for the C.C. Tospelat running club, using plain CSS and TypeScript. Design tokens, the reset and shared classes (`.container`, `.title`, `.eyebrow`, `.icon`) live in `src/styles/global.css`; everything else is in each component's scoped `<style>`. Dependencies are managed with **pnpm** (see `packageManager` in `package.json`).
 
 ### Routing & i18n
 

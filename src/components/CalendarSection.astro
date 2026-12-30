@@ -14,49 +14,49 @@ const races = await Promise.all(
 );
 ---
 
-<section id="calendario" class="py-24 bg-white relative">
-  <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
+<section id="calendario" class="calendar">
+  <div class="container container--narrow">
 
-    <SectionHeading label={t('calendar.label')} title={t('calendar.title')} class="mb-16">
-      <p class="text-slate-500 mt-6 text-base">{t('calendar.subtitle')}</p>
+    <SectionHeading label={t('calendar.label')} title={t('calendar.title')} class="heading">
+      <p class="subtitle">{t('calendar.subtitle')}</p>
     </SectionHeading>
 
-    <div class="space-y-4">
+    <div class="races">
       {races.map(({ title, date, location, distance, url, Content }, index) => (
-        <div class="group relative bg-white border-2 border-slate-100 rounded-2xl overflow-hidden hover:border-red-500 hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row">
+        <div class="race">
           {/* Race number + date block, bib style */}
-          <time datetime={date.toISOString()} class="flex-shrink-0 flex flex-row md:flex-col items-center justify-center bg-red-500 group-hover:bg-red-600 transition-colors text-white px-6 py-4 md:py-6 md:min-w-[110px] gap-4 md:gap-1">
-            <span class="font-display font-black text-xs uppercase tracking-widest text-red-200 hidden md:block">#{String(index + 1).padStart(2, '0')}</span>
-            <span class="font-display font-black text-4xl md:text-5xl leading-none">{formatDate(lang, date, { day: '2-digit' })}</span>
-            <span class="font-display font-bold text-sm md:text-base tracking-widest text-red-200 uppercase">{formatDate(lang, date, { month: 'short' })}</span>
+          <time datetime={date.toISOString()} class="bib">
+            <span class="bib-number">#{String(index + 1).padStart(2, '0')}</span>
+            <span class="bib-day">{formatDate(lang, date, { day: '2-digit' })}</span>
+            <span class="bib-month">{formatDate(lang, date, { month: 'short' })}</span>
           </time>
 
-          <div class="flex-grow p-5 md:p-6 flex flex-col justify-center">
-            <h3 class="font-display font-black uppercase tracking-wide text-xl md:text-2xl text-slate-800 group-hover:text-red-600 transition-colors leading-tight mb-2">
+          <div class="body">
+            <h3 class="title name">
               {url ? <a href={url} target="_blank" rel="noopener noreferrer">{title}</a> : title}
             </h3>
 
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500 font-medium mb-2">
-              <div class="flex items-center gap-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <div class="facts">
+              <div class="fact">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon--place" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 {location}
               </div>
-              <div class="flex items-center gap-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg>
-                <span class="font-bold text-slate-700">{distance}</span>
+              <div class="fact">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon--distance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg>
+                <span class="distance">{distance}</span>
               </div>
             </div>
 
-            <div class="text-sm leading-relaxed text-slate-600">
+            <div class="description">
               <Content />
             </div>
           </div>
 
           {url && (
-            <div class="flex-shrink-0 flex items-center justify-center px-5 py-4 md:py-0 border-t md:border-t-0 md:border-l border-slate-100 group-hover:border-red-100 transition-colors">
-              <a href={url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 hover:bg-red-500 text-slate-600 hover:text-white font-display font-bold uppercase tracking-wide text-sm transition-all duration-200">
+            <div class="action">
+              <a href={url} target="_blank" rel="noopener noreferrer" class="info-link">
                 Info
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"></path><path d="m21 3-9 9"></path><path d="M15 3h6v6"></path></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"></path><path d="m21 3-9 9"></path><path d="M15 3h6v6"></path></svg>
               </a>
             </div>
           )}
@@ -65,3 +65,195 @@ const races = await Promise.all(
     </div>
   </div>
 </section>
+
+<style>
+  .calendar {
+    position: relative;
+    padding-block: 6rem;
+    background-color: var(--white);
+  }
+  .heading {
+    margin-bottom: 4rem;
+  }
+  .subtitle {
+    margin-top: 1.5rem;
+    color: var(--slate-500);
+  }
+  .races {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .race {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--white);
+    border: 2px solid var(--slate-100);
+    border-radius: 1rem;
+    transition: all 0.3s var(--ease);
+  }
+
+  .bib {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background-color: var(--red-500);
+    color: var(--white);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    transition: background-color 0.15s var(--ease);
+  }
+  .bib-number {
+    display: none;
+    font-size: 0.75rem;
+    font-weight: 900;
+    line-height: 1rem;
+    letter-spacing: 0.1em;
+    color: var(--red-200);
+  }
+  .bib-day {
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .bib-month {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    letter-spacing: 0.1em;
+    color: var(--red-200);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: center;
+    padding: 1.25rem;
+  }
+  .name {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    color: var(--slate-800);
+    transition: color 0.15s var(--ease);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--slate-500);
+  }
+  .fact {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .fact .icon {
+    flex-shrink: 0;
+  }
+  .icon--place {
+    color: var(--emerald-500);
+  }
+  .icon--distance {
+    color: var(--red-400);
+  }
+  .distance {
+    font-weight: 700;
+    color: var(--slate-700);
+  }
+  .description {
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--slate-600);
+  }
+
+  .action {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--slate-100);
+    transition: border-color 0.15s var(--ease);
+  }
+  .info-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 100vmax;
+    background-color: var(--slate-50);
+    color: var(--slate-600);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    transition: all 0.2s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .race:hover {
+      border-color: var(--red-500);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    }
+    .race:hover .bib {
+      background-color: var(--red-600);
+    }
+    .race:hover .name {
+      color: var(--red-600);
+    }
+    .race:hover .action {
+      border-color: var(--red-100);
+    }
+    .info-link:hover {
+      background-color: var(--red-500);
+      color: var(--white);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .race {
+      flex-direction: row;
+    }
+    .bib {
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 110px;
+      padding-block: 1.5rem;
+    }
+    .bib-number {
+      display: block;
+    }
+    .bib-day {
+      font-size: 3rem;
+    }
+    .bib-month {
+      font-size: 1rem;
+      line-height: 1.5rem;
+    }
+    .body {
+      padding: 1.5rem;
+    }
+    .name {
+      font-size: 1.5rem;
+    }
+    .action {
+      padding-block: 0;
+      border-top: 0;
+      border-left: 1px solid var(--slate-100);
+    }
+  }
+</style>

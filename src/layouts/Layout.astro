@@ -69,7 +69,7 @@ const absolute = (path: string) => new URL(path, Astro.site).href;
 		<Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
 		<Font cssVariable="--font-barlow" preload={[{ weight: 900 }]} />
 	</head>
-	<body class="flex flex-col min-h-screen bg-slate-50">
+	<body>
 		<slot />
 	</body>
 </html>

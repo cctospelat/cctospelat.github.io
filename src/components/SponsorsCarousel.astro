@@ -17,23 +17,23 @@ const { title, category, sponsors } = entry.data;
 const { Content } = await render(entry);
 ---
 
-<section id="patrocinadores" class="py-24 bg-slate-50 relative">
-  <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-    <SectionHeading label={category} title={title} class="mb-14" />
+<section id="patrocinadores" class="sponsors">
+  <div class="container">
+    <SectionHeading label={category} title={title} class="heading" />
   </div>
 
-  <div class="relative w-full overflow-hidden">
+  <div class="marquee">
     {/* Fade masks */}
-    <div class="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-slate-50 to-transparent z-10"></div>
-    <div class="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-slate-50 to-transparent z-10"></div>
+    <div class="fade fade--left"></div>
+    <div class="fade fade--right"></div>
 
     <div class="marquee-track">
       {/* The list is rendered twice so the -50% translation loops seamlessly */}
       {[false, true].map((duplicate) => (
-        <div class="flex items-center shrink-0" aria-hidden={duplicate ? 'true' : undefined}>
+        <div class="logos" aria-hidden={duplicate ? 'true' : undefined}>
           {sponsors.map((sponsor) => (
-            <div class="mx-12 sm:mx-20 flex-shrink-0">
-              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={96} class="block h-20 sm:h-24 w-auto object-contain" loading="lazy" />
+            <div class="sponsor">
+              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={96} class="logo" loading="lazy" />
             </div>
           ))}
         </div>
@@ -41,18 +41,88 @@ const { Content } = await render(entry);
     </div>
   </div>
 
-  <div class="club-prose max-w-2xl mx-auto px-5 sm:px-6 lg:px-8 mt-14 text-center">
+  <div class="container club-prose">
     <Content />
   </div>
 
-  <div class="max-w-sm mx-auto px-5 sm:px-6 lg:px-8 mt-12">
-    <div class="rounded-2xl overflow-hidden shadow-lg">
-      <Image src={agreementPhoto} alt="Acuerdo de colaboración con Clínica Balaguer" width={384} densities={[1, 2]} class="w-full object-cover" />
+  <div class="container agreement">
+    <div class="agreement-frame">
+      <Image src={agreementPhoto} alt="Acuerdo de colaboración con Clínica Balaguer" width={384} densities={[1, 2]} class="agreement-photo" />
     </div>
   </div>
 </section>
 
 <style>
+  .sponsors {
+    position: relative;
+    padding-block: 6rem;
+    background-color: var(--slate-50);
+  }
+  .heading {
+    margin-bottom: 3.5rem;
+  }
+
+  .marquee {
+    position: relative;
+    overflow: hidden;
+  }
+  .fade {
+    position: absolute;
+    inset-block: 0;
+    z-index: 10;
+    width: 5rem;
+  }
+  .fade--left {
+    left: 0;
+    background-image: linear-gradient(to right in oklab, var(--slate-50), transparent);
+  }
+  .fade--right {
+    right: 0;
+    background-image: linear-gradient(to left in oklab, var(--slate-50), transparent);
+  }
+  .logos {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .sponsor {
+    flex-shrink: 0;
+    margin-inline: 3rem;
+  }
+  .logo {
+    width: auto;
+    height: 5rem;
+    object-fit: contain;
+  }
+
+  .club-prose {
+    --container: 42rem;
+    margin-top: 3.5rem;
+    text-align: center;
+  }
+  .agreement {
+    --container: 24rem;
+    margin-top: 3rem;
+  }
+  .agreement-frame {
+    overflow: hidden;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-lg);
+  }
+  .agreement-photo {
+    width: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 40rem) {
+    .sponsor {
+      margin-inline: 5rem;
+    }
+    .logo {
+      height: 6rem;
+    }
+  }
+
   @keyframes marquee {
     to { transform: translate3d(-50%, 0, 0); }
   }
