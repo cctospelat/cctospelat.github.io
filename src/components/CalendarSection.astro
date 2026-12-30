@@ -1,4 +1,5 @@
 ---
+import ArrowIcon from './ui/ArrowIcon.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 import { languages } from '../i18n/ui';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
@@ -9,7 +10,7 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { locale } = languages[lang];
 
-const races = await getRaces(lang);
+const races = getRaces(lang);
 const upcoming = getUpcomingRaces(races).map((race) => ({ ...race, ...getDayAndMonth(race.date, locale) }));
 // `<` is escaped so that no text can close the script element.
 const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
@@ -20,7 +21,7 @@ const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
     <SectionHeading title={t('calendar.title')} intro={t('calendar.subtitle')} />
 
     <div class="races" data-races data-locale={locale}>
-      {upcoming.map(({ title, date, day, month, location, distance, url, html }) => (
+      {upcoming.map(({ title, date, day, month, location, distance, url }) => (
         <article class="bib">
           <p class="strip">
             <span data-location>{location}</span>
@@ -32,10 +33,9 @@ const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
           </time>
           <div class="details">
             <h3 data-title>{title}</h3>
-            <div class="description" data-description hidden={!html} set:html={html} />
             <a href={url} target="_blank" rel="noopener noreferrer" class="button info" aria-label={`Info: ${title}`} hidden={!url}>
               Info
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+              <ArrowIcon />
             </a>
           </div>
         </article>
@@ -49,13 +49,14 @@ const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
   import { getDayAndMonth, getUpcomingRaces, type Race } from '../utils/races';
 
   // The site is static, so the races rendered at build time go stale. On each
-  // visit the bibs are filled again with the next ones.
+  // visit there is one bib per upcoming race, filled again with its data.
   const container = document.querySelector<HTMLElement>('[data-races]')!;
   const races: Race[] = JSON.parse(document.getElementById('races-data')!.textContent!);
   const upcoming = getUpcomingRaces(races);
 
-  container.querySelectorAll<HTMLElement>('.bib').forEach((bib, i) => {
-    const race = upcoming[i];
+  const template = container.querySelector('.bib')!;
+  const bibs = upcoming.map((race) => {
+    const bib = template.cloneNode(true) as HTMLElement;
     const { day, month } = getDayAndMonth(race.date, container.dataset.locale!);
     const setText = (name: string, text = '') => {
       bib.querySelector(`[data-${name}]`)!.textContent = text;
@@ -67,15 +68,13 @@ const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
     setText('title', race.title);
     bib.querySelector('time')!.dateTime = race.date;
 
-    const description = bib.querySelector<HTMLElement>('[data-description]')!;
-    description.innerHTML = race.html ?? '';
-    description.hidden = !race.html;
-
     const link = bib.querySelector<HTMLAnchorElement>('.info')!;
     link.hidden = !race.url;
     link.href = race.url ?? '';
     link.ariaLabel = `Info: ${race.title}`;
+    return bib;
   });
+  container.replaceChildren(...bibs);
 </script>
 
 <style>
@@ -149,11 +148,6 @@ const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
     font-weight: 800;
     line-height: 1.15;
     text-wrap: balance;
-  }
-  .description {
-    margin-top: 0.75rem;
-    color: var(--muted);
-    font-size: 1rem;
   }
   .info {
     margin-top: 1.25rem;

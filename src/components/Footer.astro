@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import ArrowIcon from './ui/ArrowIcon.astro';
 import CurrentYear from './ui/CurrentYear.astro';
 import logo from '../assets/logos/logo3.png';
 import { CLUB, JOIN_FORM_URL, SECTIONS, SOCIAL_LINKS } from '../data/site';
@@ -16,7 +17,7 @@ const footerSections = SECTIONS.filter(({ id }) => id !== 'inicio');
     <p class="title tagline">{t('footer.tagline')}</p>
     <a href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" class="button join">
       <span>{t('hero.badge')} <CurrentYear /></span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+      <ArrowIcon />
     </a>
 
     <div class="columns">

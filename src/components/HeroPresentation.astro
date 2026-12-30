@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import ArrowIcon from './ui/ArrowIcon.astro';
 import ContentImage from './ui/ContentImage.astro';
 import CurrentYear from './ui/CurrentYear.astro';
 import { JOIN_FORM_URL } from '../data/site';
@@ -26,7 +27,7 @@ if (!hero) {
     <div class="action">
       <a href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" class="button join">
         <span>{t('hero.badge')} <CurrentYear /></span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+        <ArrowIcon />
       </a>
       <p class="subtitle">{hero.data.subtitle}</p>
     </div>

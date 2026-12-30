@@ -1,7 +1,10 @@
 // Shared by the build and the browser: keep it free of `astro:*` imports.
 
+const DAYS_SHOWN = 8;
+const MIN_RACES = 3;
+
 export interface Race {
-  /** `MM-DD` for races repeated every year, `YYYY-MM-DD` for one-off events. */
+  /** `MM-DD`: races are repeated every year. */
   date: string;
   /** `MM-DD` published for a given year, when it differs from `date`. */
   dates?: Record<string, string>;
@@ -9,32 +12,37 @@ export interface Race {
   location: string;
   distance?: string;
   url?: string;
-  /** Rendered description. */
-  html?: string;
 }
 
-/** Calendar day (`YYYY-MM-DD`) in the club's time zone. */
-export function toDay(date: Date) {
+/** Today (`YYYY-MM-DD`) in the club's time zone. */
+function getToday() {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Madrid',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(date);
+  }).format(new Date());
 }
 
-/** Next races from `today` (included), with their full `YYYY-MM-DD` date. */
-export function getUpcomingRaces(races: Race[], today = toDay(new Date()), count = 6): Race[] {
+/** `YYYY-MM-DD` date some days after another one. */
+function addDays(date: string, days: number) {
+  const result = new Date(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+/** Races from today to the next 8 days, or the next 3 if there are fewer, with their full `YYYY-MM-DD` date. */
+export function getUpcomingRaces(races: Race[]): Race[] {
+  const today = getToday();
+  const lastDay = addDays(today, DAYS_SHOWN);
   const year = Number(today.slice(0, 4));
   return races
     .map((race) => {
-      if (race.date.length > 5) return race;
       const dateIn = (y: number) => `${y}-${race.dates?.[y] ?? race.date}`;
       return { ...race, date: dateIn(year) >= today ? dateIn(year) : dateIn(year + 1) };
     })
-    .filter(({ date }) => date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, count);
+    .filter(({ date }, i) => i < MIN_RACES || date <= lastDay);
 }
 
 /** Day and short month of a `YYYY-MM-DD` date, as printed on the bib. */

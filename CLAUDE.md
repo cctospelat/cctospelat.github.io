@@ -34,17 +34,16 @@ Defined in `src/content.config.ts`. Files live in `src/content/<lang>/<folder>/<
 | `fichas` | `3_entrenamientos/fichas` | Exercise cards |
 | `rutas` | `4_rutas` | Running routes |
 | `noticias` | `5_noticias` | News posts (`title`, `date`, `summary`, `image?`) |
-| `calendario` | `6_eventos` | One-off events (`title`, `date`, `location`, `distance`, `url?`) |
 
 ### Races
 
-Races repeated every year live in `src/data/carreras.json` (`MM-DD` dates, shared by all languages; `dates` overrides the date for a given year). `getRaces` (`src/utils/site-content.ts`) merges them with the one-off events of the `calendario` collection, and `src/utils/races.ts#getUpcomingRaces` picks the next 6. `CalendarSection.astro` runs it at build time and again in the browser, so past races disappear without a new deploy.
+Races live in `src/data/carreras.json` (`MM-DD` dates repeated every year, shared by all languages; `dates` overrides the date for a given year). `getRaces` (`src/utils/site-content.ts`) formats them for a language, and `src/utils/races.ts#getUpcomingRaces` picks those in the next 8 days (at least 3). `CalendarSection.astro` runs it at build time and again in the browser, so past races disappear without a new deploy.
 
 ### Images
 
 - Content photos live in `src/assets/fotos/content/...` and are referenced from frontmatter as `/fotos/content/...` (no `src/assets` prefix). `src/utils/images.ts#resolveImage` maps that path to the imported asset (build fails if missing); render them with `src/components/ui/ContentImage.astro` so Astro outputs optimized WebP with `srcset`.
 - Fixed images (logos, kit photos) are imported directly and rendered with `astro:assets` `<Image>`.
-- `public/` only holds files served verbatim at the root path: favicons and language flags (`/logos/flags/<lang>.svg`). The site is deployed to `https://cctospelat.github.io` with no base path.
+- `public/` only holds files served verbatim at the root path: favicons. The site is deployed to `https://cctospelat.github.io` with no base path.
 - Fonts (Sofia Sans for text, Sofia Sans Extra Condensed italic for headings) are self-hosted via Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font>` in the layout).
 
 ### Adding Content

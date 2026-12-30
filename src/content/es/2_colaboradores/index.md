@@ -1,6 +1,5 @@
 ---
 title: "Colaboradores"
-category: "Comunidad"
 sponsors:
   - name: "Sponsor 0"
     logo: "/fotos/content/2_colaboradores/sponsors/sponsor_0.png"
