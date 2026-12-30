@@ -12,22 +12,22 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
-<header id="site-header" class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-sm">
+<header id="site-header" class="site-header">
   {/* Social Media Top Bar */}
-  <div class="bg-slate-950 text-white py-2">
-    <div class="max-w-[1172px] mx-auto px-5 sm:px-6 lg:px-8 flex justify-end items-center space-x-8">
+  <div class="top-bar">
+    <div class="container">
       <SocialIcons />
       <LanguageSelector />
     </div>
   </div>
 
-  <div class="max-w-[1172px] mx-auto px-5 sm:px-6 lg:px-8">
-    <div class="header-nav flex justify-between h-24 sm:h-40 items-center transition-all duration-300 relative">
-      <div class="flex-shrink-0 flex items-center gap-4 sm:gap-6">
-        <a href={getHomeUrl(lang)} class="flex items-center">
-          <Image src={logo} alt={t('header.logo_alt')} height={160} densities={[1, 2]} loading="eager" fetchpriority="high" class="header-logo h-24 sm:h-40 w-auto transition-all duration-300 hover:scale-110" />
+  <div class="container">
+    <div class="header-nav">
+      <div class="logos">
+        <a href={getHomeUrl(lang)}>
+          <Image src={logo} alt={t('header.logo_alt')} height={160} densities={[1, 2]} loading="eager" fetchpriority="high" class="header-logo" />
         </a>
-        <Image src={mainSponsor} alt="Patrocinador principal" height={64} densities={[1, 2]} loading="eager" class="header-sponsor h-10 sm:h-16 w-auto transition-all duration-300 opacity-80 hover:opacity-100" />
+        <Image src={mainSponsor} alt="Patrocinador principal" height={64} densities={[1, 2]} loading="eager" class="header-sponsor" />
       </div>
 
       <DesktopNav />
@@ -37,6 +37,79 @@ const t = useTranslations(lang);
 </header>
 
 <style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: rgb(255 255 255 / 0.9);
+    border-bottom: 1px solid var(--slate-200);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    backdrop-filter: blur(12px);
+  }
+  .container {
+    --container: 1172px;
+  }
+
+  .top-bar {
+    padding-block: 0.5rem;
+    background-color: var(--slate-950);
+    color: var(--white);
+  }
+  .top-bar .container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2rem;
+  }
+
+  .header-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 6rem;
+    transition: all 0.3s var(--ease);
+  }
+  .logos {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1rem;
+  }
+  .header-logo {
+    width: auto;
+    height: 6rem;
+    transition: all 0.3s var(--ease);
+  }
+  .header-sponsor {
+    width: auto;
+    height: 2.5rem;
+    opacity: 0.8;
+    transition: all 0.3s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .header-logo:hover {
+      scale: 1.1;
+    }
+    .header-sponsor:hover {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .header-nav,
+    .header-logo {
+      height: 10rem;
+    }
+    .header-sponsor {
+      height: 4rem;
+    }
+    .logos {
+      gap: 1.5rem;
+    }
+  }
+
   /* Compact header once the page is scrolled */
   .scrolled .header-nav,
   .scrolled .header-logo {

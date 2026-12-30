@@ -23,12 +23,12 @@ const sections = await Promise.all(
 );
 ---
 
-<section id="club" class="py-24 bg-white relative border-t border-slate-100">
-  <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
+<section id="club" class="club">
+  <div class="container container--narrow">
     {sections.map(({ title, Content }, i) => (
       <>
-        <SectionHeading label={t('nav.club')} title={title} class="mb-16" />
-        <div class:list={['club-prose mx-auto max-w-2xl text-center', i < sections.length - 1 ? 'mb-20' : 'mb-12']}>
+        <SectionHeading label={t('nav.club')} title={title} class="heading" />
+        <div class:list={['club-prose', { last: i === sections.length - 1 }]}>
           <Content />
         </div>
       </>
@@ -37,3 +37,23 @@ const sections = await Promise.all(
     <EquipacionImages />
   </div>
 </section>
+
+<style>
+  .club {
+    position: relative;
+    padding-block: 6rem;
+    background-color: var(--white);
+    border-top: 1px solid var(--slate-100);
+    text-align: center;
+  }
+  .heading {
+    margin-bottom: 4rem;
+  }
+  .club-prose {
+    max-width: 42rem;
+    margin: 0 auto 5rem;
+  }
+  .club-prose.last {
+    margin-bottom: 3rem;
+  }
+</style>

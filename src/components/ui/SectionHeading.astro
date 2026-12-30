@@ -5,15 +5,52 @@ interface Props {
   align?: 'center' | 'left';
   dark?: boolean;
   class?: string;
+  /** Carries the parent's scoped-style attribute, so `class` can be styled there. */
+  [attr: `data-astro-${string}`]: unknown;
 }
 
-const { label, title, align = 'center', dark = false, class: className } = Astro.props;
-const centered = align === 'center';
+const { label, title, align = 'center', dark = false, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={[centered && 'text-center', className]}>
-  <span class:list={['font-display font-bold uppercase tracking-[0.3em] text-sm', dark ? 'text-red-400' : 'text-red-500']}>{label}</span>
-  <h2 class:list={['font-display font-black uppercase tracking-wide text-4xl lg:text-5xl mt-1 mb-4', dark ? 'text-white' : 'text-slate-800']}>{title}</h2>
-  <div class:list={['w-12 h-1 bg-red-500', centered && 'mx-auto']}></div>
+<div class:list={[{ centered: align === 'center', dark }, className]} {...rest}>
+  <span class="eyebrow">{label}</span>
+  <h2 class="title">{title}</h2>
+  <div class="bar"></div>
   <slot />
 </div>
+
+<style>
+  .centered {
+    text-align: center;
+  }
+  .eyebrow {
+    color: var(--red-500);
+  }
+  .title {
+    margin-block: 0.25rem 1rem;
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+    color: var(--slate-800);
+  }
+  .dark .eyebrow {
+    color: var(--red-400);
+  }
+  .dark .title {
+    color: var(--white);
+  }
+  .bar {
+    width: 3rem;
+    height: 0.25rem;
+    background-color: var(--red-500);
+  }
+  .centered .bar {
+    margin-inline: auto;
+  }
+
+  @media (min-width: 64rem) {
+    .title {
+      font-size: 3rem;
+      line-height: 1;
+    }
+  }
+</style>
