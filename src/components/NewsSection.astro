@@ -12,53 +12,219 @@ const news = (await getCollection('noticias', isLang(lang)))
   .slice(0, 6);
 ---
 
-<section id="noticias" class="py-24 bg-slate-50 relative">
-  <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+<section id="noticias" class="news">
+  <div class="container">
 
-    <div class="flex flex-col md:flex-row md:items-end justify-between mb-14">
+    <div class="header">
       <SectionHeading label="Club" title={t('news.title')} align="left" />
-      <p class="text-slate-500 mt-4 md:mt-0 text-base max-w-xs text-right hidden md:block">{t('news.subtitle')}</p>
+      <p class="subtitle">{t('news.subtitle')}</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="posts">
       {news.map((post) => (
-        <article class="bg-white rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 border border-slate-100 hover:border-red-100 flex flex-col group hover:-translate-y-1">
-          <div class="aspect-video w-full bg-slate-200 relative overflow-hidden">
+        <article class="post">
+          <div class="media">
             {post.data.image ? (
-              <ContentImage src={post.data.image} alt={post.data.title} sizes="(min-width: 1024px) 368px, (min-width: 768px) 50vw, 100vw" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <ContentImage src={post.data.image} alt={post.data.title} sizes="(min-width: 1024px) 368px, (min-width: 768px) 50vw, 100vw" class="cover" />
             ) : (
-              <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 group-hover:scale-105 transition-transform duration-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <div class="cover cover--empty">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5L18.5 7H20z" />
                 </svg>
               </div>
             )}
-            <time datetime={post.data.date.toISOString()} class="absolute top-3 left-3 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-md">
+            <time datetime={post.data.date.toISOString()} class="date">
               {formatDate(lang, post.data.date, { day: '2-digit', month: 'short', year: 'numeric' })}
             </time>
           </div>
-          <div class="p-6 flex-grow flex flex-col">
-            <h3 class="font-display font-bold uppercase tracking-wide text-xl text-slate-800 mb-2 leading-tight group-hover:text-red-500 transition-colors">
-              <a href={`#noticias-${post.id}`} class="focus:outline-none">
-                <span class="absolute inset-0" aria-hidden="true"></span>
+          <div class="body">
+            <h3 class="title">
+              <a href={`#noticias-${post.id}`} class="link">
+                <span class="link-area" aria-hidden="true"></span>
                 {post.data.title}
               </a>
             </h3>
-            <p class="text-slate-600 mb-4 line-clamp-3 text-sm flex-grow leading-relaxed">
+            <p class="summary">
               {post.data.summary}
             </p>
-            <div class="mt-auto flex items-center gap-1.5 text-red-500 font-bold text-sm uppercase tracking-wide">
+            <div class="read-more">
               {t('news.read_more')}
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform group-hover:translate-x-1 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
               </svg>
             </div>
           </div>
           {/* Bottom red accent bar */}
-          <div class="h-1 bg-gradient-to-r from-red-500 to-rose-400 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+          <div class="accent"></div>
         </article>
       ))}
     </div>
 
   </div>
 </section>
+
+<style>
+  .news {
+    position: relative;
+    padding-block: 6rem;
+    background-color: var(--slate-50);
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 3.5rem;
+  }
+  .subtitle {
+    display: none;
+    max-width: 20rem;
+    color: var(--slate-500);
+    text-align: right;
+  }
+  .posts {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .post {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--white);
+    border: 1px solid var(--slate-100);
+    border-radius: 1rem;
+    transition: all 0.3s var(--ease);
+  }
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: var(--slate-200);
+  }
+  .cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.5s var(--ease);
+  }
+  .cover--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(to bottom right in oklab, var(--slate-800), var(--slate-900));
+    color: var(--slate-600);
+  }
+  .cover--empty svg {
+    width: 3rem;
+    height: 3rem;
+  }
+  .date {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100vmax;
+    background-color: var(--red-500);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1rem;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 1.5rem;
+  }
+  .title {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--slate-800);
+    transition: color 0.15s var(--ease);
+  }
+  .link:focus {
+    outline-style: none;
+  }
+  .link-area {
+    position: absolute;
+    inset: 0;
+  }
+  .summary {
+    display: -webkit-box;
+    flex-grow: 1;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--slate-600);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .read-more {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: auto;
+    color: var(--red-500);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+  .read-more .icon {
+    transition: translate 0.15s var(--ease);
+  }
+  .accent {
+    height: 0.25rem;
+    background-image: linear-gradient(to right in oklab, var(--red-500), var(--rose-400));
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.3s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .post:hover {
+      border-color: var(--red-100);
+      box-shadow: var(--shadow-2xl);
+      translate: 0 -0.25rem;
+    }
+    .post:hover .cover {
+      scale: 1.05;
+    }
+    .post:hover .title {
+      color: var(--red-500);
+    }
+    .post:hover .read-more .icon {
+      translate: 0.25rem;
+    }
+    .post:hover .accent {
+      scale: 1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .header {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+    .subtitle {
+      display: block;
+    }
+    .posts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .posts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

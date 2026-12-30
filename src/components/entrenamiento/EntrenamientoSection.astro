@@ -15,39 +15,39 @@ const [fichas, rutas] = await Promise.all([
 ]);
 ---
 
-<section id="entrenamiento" class="py-24 bg-slate-900 relative overflow-hidden">
+<section id="entrenamiento" class="training">
   {/* Decorative background */}
-  <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-    <div class="absolute top-0 right-0 w-96 h-96 bg-red-500/10 rounded-full -mr-24 -mt-24"></div>
-    <div class="absolute bottom-0 left-0 w-80 h-80 bg-red-500/5 rounded-full -ml-24 -mb-24"></div>
-    <div class="absolute right-8 top-1/2 -translate-y-1/2 font-display font-black text-[16rem] leading-none text-white/[0.03] select-none hidden xl:block">RUN</div>
+  <div class="decoration" aria-hidden="true">
+    <div class="circle circle--top"></div>
+    <div class="circle circle--bottom"></div>
+    <div class="watermark">RUN</div>
   </div>
 
-  <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 relative">
-    <SectionHeading label={t('entrenamiento.label')} title={t('nav.entrenamiento')} dark class="mb-16" />
+  <div class="container container--narrow">
+    <SectionHeading label={t('entrenamiento.label')} title={t('nav.entrenamiento')} dark class="heading" />
   </div>
 
   {fichas.length > 0 && (
-    <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative mt-4">
-      <div class="flex items-center gap-3 mb-8">
-        <div class="w-1 h-7 bg-emerald-500 rounded-full shrink-0"></div>
-        <span class="text-emerald-400 font-display font-bold uppercase tracking-[0.3em] text-sm">{t('entrenamiento.label')}</span>
+    <div class="container group">
+      <div class="group-header">
+        <div class="marker"></div>
+        <span class="eyebrow">{t('entrenamiento.label')}</span>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="cards">
         {fichas.map((ficha) => <FichaCard {...ficha.data} />)}
       </div>
     </div>
   )}
 
   {rutas.length > 0 && (
-    <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative mt-16">
-      <div class="border-t border-slate-700/50 mb-16"></div>
-      <div class="flex items-center gap-3 mb-8">
-        <div class="w-1 h-7 bg-red-500 rounded-full shrink-0"></div>
-        <span class="text-red-400 font-display font-bold uppercase tracking-[0.3em] text-sm">Trail</span>
-        <h3 class="font-display font-black uppercase tracking-wide text-2xl text-white">{t('rutas.title')}</h3>
+    <div class="container group group--routes">
+      <div class="divider"></div>
+      <div class="group-header">
+        <div class="marker"></div>
+        <span class="eyebrow">Trail</span>
+        <h3 class="title">{t('rutas.title')}</h3>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div class="cards cards--routes">
         {rutas.map((ruta) => <RutaCard {...ruta.data} />)}
       </div>
     </div>
@@ -55,3 +55,111 @@ const [fichas, rutas] = await Promise.all([
 </section>
 
 <Lightbox />
+
+<style>
+  .training {
+    position: relative;
+    padding-block: 6rem;
+    overflow: hidden;
+    background-color: var(--slate-900);
+  }
+
+  .decoration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .circle {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .circle--top {
+    top: -6rem;
+    right: -6rem;
+    width: 24rem;
+    height: 24rem;
+    background-color: color-mix(in oklab, var(--red-500) 10%, transparent);
+  }
+  .circle--bottom {
+    bottom: -6rem;
+    left: -6rem;
+    width: 20rem;
+    height: 20rem;
+    background-color: color-mix(in oklab, var(--red-500) 5%, transparent);
+  }
+  .watermark {
+    position: absolute;
+    top: 50%;
+    right: 2rem;
+    display: none;
+    translate: 0 -50%;
+    color: rgb(255 255 255 / 0.03);
+    font-family: var(--font-display);
+    font-size: 16rem;
+    font-weight: 900;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .container {
+    position: relative;
+  }
+  .heading {
+    margin-bottom: 4rem;
+  }
+
+  .group {
+    --marker: var(--emerald-500);
+    --label: var(--emerald-400);
+    margin-top: 1rem;
+  }
+  .group--routes {
+    --marker: var(--red-500);
+    --label: var(--red-400);
+    margin-top: 4rem;
+  }
+  .divider {
+    margin-bottom: 4rem;
+    border-top: 1px solid color-mix(in oklab, var(--slate-700) 50%, transparent);
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .marker {
+    flex-shrink: 0;
+    width: 0.25rem;
+    height: 1.75rem;
+    border-radius: 100vmax;
+    background-color: var(--marker);
+  }
+  .eyebrow {
+    color: var(--label);
+  }
+  .title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    color: var(--white);
+  }
+  .cards {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .watermark {
+      display: block;
+    }
+    .cards--routes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
