@@ -125,7 +125,7 @@ button {
   contain-intrinsic-size: auto 200rem;
 }
 .lazy-sections main > :is(#entrenamiento, #calendario) {
-  contain-intrinsic-size: auto 430rem;
+  contain-intrinsic-size: auto 550rem;
 }
 
 /* Shared classes */

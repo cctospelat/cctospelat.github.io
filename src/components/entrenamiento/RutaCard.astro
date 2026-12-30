@@ -76,6 +76,9 @@ const stats = [
 
 <style>
   .route {
+    /* The whole map is shown, whatever its shape, so that no route is cut */
+    --media-ratio: 2 / 1;
+    --media-fit: contain;
     display: flex;
     flex-direction: column;
     background-color: var(--ink-soft);
