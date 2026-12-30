@@ -8,7 +8,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 pnpm dev          # Start local dev server at localhost:4321
 pnpm build        # Build production site to ./dist/
 pnpm preview      # Preview the production build locally
-pnpm astro check  # Type-check .astro files
 ```
 
 ## Architecture
