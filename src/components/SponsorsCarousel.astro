@@ -13,27 +13,23 @@ if (!entry) {
   throw new Error(`Missing src/content/${lang}/2_colaboradores/index.md`);
 }
 
-const { title, category, sponsors } = entry.data;
+const { title, sponsors } = entry.data;
 const { Content } = await render(entry);
 ---
 
 <section id="patrocinadores" class="sponsors">
   <div class="container">
-    <SectionHeading label={category} title={title} class="heading" />
+    <SectionHeading title={title} />
   </div>
 
   <div class="marquee">
-    {/* Fade masks */}
-    <div class="fade fade--left"></div>
-    <div class="fade fade--right"></div>
-
     <div class="marquee-track">
       {/* The list is rendered twice so the -50% translation loops seamlessly */}
       {[false, true].map((duplicate) => (
         <div class="logos" aria-hidden={duplicate ? 'true' : undefined}>
           {sponsors.map((sponsor) => (
             <div class="sponsor">
-              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={96} class="logo" loading="lazy" />
+              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={80} class="logo" loading="lazy" />
             </div>
           ))}
         </div>
@@ -41,44 +37,21 @@ const { Content } = await render(entry);
     </div>
   </div>
 
-  <div class="container club-prose">
-    <Content />
-  </div>
-
-  <div class="container agreement">
-    <div class="agreement-frame">
-      <Image src={agreementPhoto} alt="Acuerdo de colaboración con Clínica Balaguer" width={384} densities={[1, 2]} class="agreement-photo" />
+  <div class="container thanks">
+    <Image src={agreementPhoto} alt="Acuerdo de colaboración con Clínica Balaguer" width={384} densities={[1, 2]} class="agreement" />
+    <div class="club-prose">
+      <Content />
     </div>
   </div>
 </section>
 
 <style>
   .sponsors {
-    position: relative;
-    padding-block: 6rem;
-    background-color: var(--slate-50);
+    padding-block: var(--section-space);
   }
-  .heading {
-    margin-bottom: 3.5rem;
-  }
-
   .marquee {
-    position: relative;
     overflow: hidden;
-  }
-  .fade {
-    position: absolute;
-    inset-block: 0;
-    z-index: 10;
-    width: 5rem;
-  }
-  .fade--left {
-    left: 0;
-    background-image: linear-gradient(to right in oklab, var(--slate-50), transparent);
-  }
-  .fade--right {
-    right: 0;
-    background-image: linear-gradient(to left in oklab, var(--slate-50), transparent);
+    border-block: 1px solid var(--line);
   }
   .logos {
     display: flex;
@@ -87,39 +60,29 @@ const { Content } = await render(entry);
   }
   .sponsor {
     flex-shrink: 0;
-    margin-inline: 3rem;
+    margin-inline: clamp(2rem, 4vw, 3.5rem);
   }
   .logo {
     width: auto;
-    height: 5rem;
+    height: clamp(3.5rem, 6vw, 5rem);
     object-fit: contain;
   }
 
-  .club-prose {
-    --container: 42rem;
-    margin-top: 3.5rem;
-    text-align: center;
+  .thanks {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
   }
   .agreement {
-    --container: 24rem;
-    margin-top: 3rem;
-  }
-  .agreement-frame {
-    overflow: hidden;
-    border-radius: 1rem;
-    box-shadow: var(--shadow-lg);
-  }
-  .agreement-photo {
     width: 100%;
-    object-fit: cover;
+    max-width: 24rem;
   }
 
-  @media (min-width: 40rem) {
-    .sponsor {
-      margin-inline: 5rem;
-    }
-    .logo {
-      height: 6rem;
+  @media (min-width: 60rem) {
+    .thanks {
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
+      align-items: center;
     }
   }
 
@@ -151,6 +114,12 @@ const { Content } = await render(entry);
     }
     .marquee-track > [aria-hidden] {
       display: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
     }
   }
 </style>

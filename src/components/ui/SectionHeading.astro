@@ -1,56 +1,28 @@
 ---
 interface Props {
-  label: string;
   title: string;
-  align?: 'center' | 'left';
-  dark?: boolean;
-  class?: string;
-  /** Carries the parent's scoped-style attribute, so `class` can be styled there. */
-  [attr: `data-astro-${string}`]: unknown;
+  /** Optional one-line introduction. */
+  intro?: string;
 }
 
-const { label, title, align = 'center', dark = false, class: className, ...rest } = Astro.props;
+const { title, intro } = Astro.props;
 ---
 
-<div class:list={[{ centered: align === 'center', dark }, className]} {...rest}>
-  <span class="eyebrow">{label}</span>
+<div class="heading">
   <h2 class="title">{title}</h2>
-  <div class="bar"></div>
-  <slot />
+  {intro && <p>{intro}</p>}
 </div>
 
 <style>
-  .centered {
-    text-align: center;
-  }
-  .eyebrow {
-    color: var(--red-500);
+  .heading {
+    margin-bottom: clamp(2rem, 5vw, 4rem);
   }
   .title {
-    margin-block: 0.25rem 1rem;
-    font-size: 2.25rem;
-    line-height: 2.5rem;
-    color: var(--slate-800);
+    font-size: clamp(3.25rem, 9vw, 7.5rem);
   }
-  .dark .eyebrow {
-    color: var(--red-400);
-  }
-  .dark .title {
-    color: var(--white);
-  }
-  .bar {
-    width: 3rem;
-    height: 0.25rem;
-    background-color: var(--red-500);
-  }
-  .centered .bar {
-    margin-inline: auto;
-  }
-
-  @media (min-width: 64rem) {
-    .title {
-      font-size: 3rem;
-      line-height: 1;
-    }
+  p {
+    max-width: 48ch;
+    margin-top: 1rem;
+    font-size: 1.1875rem;
   }
 </style>

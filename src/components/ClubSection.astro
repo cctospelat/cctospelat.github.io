@@ -1,6 +1,5 @@
 ---
 import { getEntry, render } from 'astro:content';
-import SectionHeading from './ui/SectionHeading.astro';
 import EquipacionImages from './EquipacionImages.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
@@ -24,14 +23,14 @@ const sections = await Promise.all(
 ---
 
 <section id="club" class="club">
-  <div class="container container--narrow">
-    {sections.map(({ title, Content }, i) => (
-      <>
-        <SectionHeading label={t('nav.club')} title={title} class="heading" />
-        <div class:list={['club-prose', { last: i === sections.length - 1 }]}>
+  <div class="container">
+    {sections.map(({ title, Content }) => (
+      <div class="block">
+        <h2 class="title">{title}</h2>
+        <div class="club-prose">
           <Content />
         </div>
-      </>
+      </div>
     ))}
 
     <EquipacionImages />
@@ -40,20 +39,34 @@ const sections = await Promise.all(
 
 <style>
   .club {
-    position: relative;
-    padding-block: 6rem;
-    background-color: var(--white);
-    border-top: 1px solid var(--slate-100);
-    text-align: center;
+    padding-block: var(--section-space);
   }
-  .heading {
-    margin-bottom: 4rem;
+  .block {
+    display: grid;
+    gap: 1.5rem;
   }
-  .club-prose {
-    max-width: 42rem;
-    margin: 0 auto 5rem;
+  .block + .block {
+    margin-top: clamp(3.5rem, 8vw, 7rem);
   }
-  .club-prose.last {
-    margin-bottom: 3rem;
+  h2 {
+    font-size: clamp(3.25rem, 7.5vw, 6.5rem);
+  }
+  /* First paragraph as a lead-in */
+  .club-prose > :global(p:first-child) {
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 60rem) {
+    .block {
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
+    }
+    h2 {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+      align-self: start;
+    }
   }
 </style>

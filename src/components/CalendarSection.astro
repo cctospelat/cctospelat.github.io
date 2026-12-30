@@ -1,259 +1,173 @@
 ---
-import { getCollection, render } from 'astro:content';
+import ArrowIcon from './ui/ArrowIcon.astro';
 import SectionHeading from './ui/SectionHeading.astro';
-import { formatDate, getLangFromUrl, isLang, useTranslations } from '../i18n/utils';
+import { languages } from '../i18n/ui';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { getDayAndMonth, getUpcomingRaces } from '../utils/races';
+import { getRaces } from '../utils/site-content';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const { locale } = languages[lang];
 
-const races = await Promise.all(
-  (await getCollection('calendario', isLang(lang)))
-    .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf())
-    .slice(0, 10)
-    .map(async (race) => ({ ...race.data, Content: (await render(race)).Content })),
-);
+const races = getRaces(lang);
+const upcoming = getUpcomingRaces(races).map((race) => ({ ...race, ...getDayAndMonth(race.date, locale) }));
+// `<` is escaped so that no text can close the script element.
+const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
 ---
 
 <section id="calendario" class="calendar">
-  <div class="container container--narrow">
+  <div class="container">
+    <SectionHeading title={t('calendar.title')} intro={t('calendar.subtitle')} />
 
-    <SectionHeading label={t('calendar.label')} title={t('calendar.title')} class="heading">
-      <p class="subtitle">{t('calendar.subtitle')}</p>
-    </SectionHeading>
-
-    <div class="races">
-      {races.map(({ title, date, location, distance, url, Content }, index) => (
-        <div class="race">
-          {/* Race number + date block, bib style */}
-          <time datetime={date.toISOString()} class="bib">
-            <span class="bib-number">#{String(index + 1).padStart(2, '0')}</span>
-            <span class="bib-day">{formatDate(lang, date, { day: '2-digit' })}</span>
-            <span class="bib-month">{formatDate(lang, date, { month: 'short' })}</span>
+    <div class="races" data-races data-locale={locale}>
+      {upcoming.map(({ title, date, day, month, location, distance, url }) => (
+        <article class="bib">
+          <p class="strip">
+            <span data-location>{location}</span>
+            <span class="distance" data-distance>{distance}</span>
+          </p>
+          <time datetime={date} class="title number">
+            <span data-day>{day}</span>
+            <span class="month" data-month>{month}</span>
           </time>
-
-          <div class="body">
-            <h3 class="title name">
-              {url ? <a href={url} target="_blank" rel="noopener noreferrer">{title}</a> : title}
-            </h3>
-
-            <div class="facts">
-              <div class="fact">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon--place" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                {location}
-              </div>
-              <div class="fact">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon--distance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg>
-                <span class="distance">{distance}</span>
-              </div>
-            </div>
-
-            <div class="description">
-              <Content />
-            </div>
+          <div class="details">
+            <h3 data-title>{title}</h3>
+            <a href={url} target="_blank" rel="noopener noreferrer" class="button info" aria-label={`Info: ${title}`} hidden={!url}>
+              Info
+              <ArrowIcon />
+            </a>
           </div>
-
-          {url && (
-            <div class="action">
-              <a href={url} target="_blank" rel="noopener noreferrer" class="info-link">
-                Info
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"></path><path d="m21 3-9 9"></path><path d="M15 3h6v6"></path></svg>
-              </a>
-            </div>
-          )}
-        </div>
+        </article>
       ))}
     </div>
+    <script type="application/json" id="races-data" is:inline set:html={racesJson} />
   </div>
 </section>
 
+<script>
+  import { getDayAndMonth, getUpcomingRaces, type Race } from '../utils/races';
+
+  // The site is static, so the races rendered at build time go stale. On each
+  // visit there is one bib per upcoming race, filled again with its data.
+  // It runs in its own task so that it does not delay the first paint.
+  setTimeout(() => {
+    const container = document.querySelector<HTMLElement>('[data-races]')!;
+    const races: Race[] = JSON.parse(document.getElementById('races-data')!.textContent!);
+    const upcoming = getUpcomingRaces(races);
+
+    const template = container.querySelector('.bib')!;
+    const bibs = upcoming.map((race) => {
+      const bib = template.cloneNode(true) as HTMLElement;
+      const { day, month } = getDayAndMonth(race.date, container.dataset.locale!);
+      const setText = (name: string, text = '') => {
+        bib.querySelector(`[data-${name}]`)!.textContent = text;
+      };
+      setText('location', race.location);
+      setText('distance', race.distance);
+      setText('day', day);
+      setText('month', month);
+      setText('title', race.title);
+      bib.querySelector('time')!.dateTime = race.date;
+
+      const link = bib.querySelector<HTMLAnchorElement>('.info')!;
+      link.hidden = !race.url;
+      link.href = race.url ?? '';
+      link.ariaLabel = `Info: ${race.title}`;
+      return bib;
+    });
+    container.replaceChildren(...bibs);
+  });
+</script>
+
 <style>
   .calendar {
-    position: relative;
-    padding-block: 6rem;
-    background-color: var(--white);
-  }
-  .heading {
-    margin-bottom: 4rem;
-  }
-  .subtitle {
-    margin-top: 1.5rem;
-    color: var(--slate-500);
+    --focus: var(--white);
+    padding-block: var(--section-space);
+    background:
+      linear-gradient(
+        188deg,
+        transparent 62%,
+        rgb(14 11 11 / 0.18) 62% 65%,
+        transparent 65% 71%,
+        rgb(14 11 11 / 0.32) 71% 77%,
+        transparent 77% 82%,
+        rgb(14 11 11 / 0.5) 82%
+      )
+      var(--red);
+    color: var(--white);
   }
   .races {
     display: grid;
-    gap: 1rem;
+    gap: 2rem;
   }
 
-  .race {
+  /* Each race is a bib pinned to the shirt */
+  .bib {
+    --pin: radial-gradient(circle at center, var(--red-dark) 0.28rem, transparent 0.32rem);
     position: relative;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    background-color: var(--white);
-    border: 2px solid var(--slate-100);
-    border-radius: 1rem;
-    transition: all 0.3s var(--ease);
+    max-width: 34rem;
+    background:
+      var(--pin) 0.5rem 0.5rem / 1.25rem 1.25rem no-repeat,
+      var(--pin) calc(100% - 0.5rem) 0.5rem / 1.25rem 1.25rem no-repeat,
+      var(--pin) 0.5rem calc(100% - 0.5rem) / 1.25rem 1.25rem no-repeat,
+      var(--pin) calc(100% - 0.5rem) calc(100% - 0.5rem) / 1.25rem 1.25rem no-repeat,
+      linear-gradient(var(--mint) 4rem, var(--white) 4rem);
+    color: var(--ink);
   }
-
-  .bib {
+  .strip {
     display: flex;
-    flex-shrink: 0;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 1.5rem;
-    background-color: var(--red-500);
-    color: var(--white);
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    transition: background-color 0.15s var(--ease);
-  }
-  .bib-number {
-    display: none;
-    font-size: 0.75rem;
-    font-weight: 900;
-    line-height: 1rem;
-    letter-spacing: 0.1em;
-    color: var(--red-200);
-  }
-  .bib-day {
-    font-size: 2.25rem;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .bib-month {
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.1em;
-    color: var(--red-200);
-  }
-
-  .body {
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    justify-content: center;
-    padding: 1.25rem;
-  }
-  .name {
-    margin-bottom: 0.5rem;
-    font-size: 1.25rem;
-    line-height: 1.25;
-    color: var(--slate-800);
-    transition: color 0.15s var(--ease);
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem 1rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.25rem;
-    color: var(--slate-500);
-  }
-  .fact {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-  }
-  .fact .icon {
-    flex-shrink: 0;
-  }
-  .icon--place {
-    color: var(--emerald-500);
-  }
-  .icon--distance {
-    color: var(--red-400);
+    height: 4rem;
+    padding-inline: 2.25rem;
+    font-weight: 800;
+    line-height: 1.2;
   }
   .distance {
-    font-weight: 700;
-    color: var(--slate-700);
-  }
-  .description {
-    font-size: 0.875rem;
-    line-height: 1.625;
-    color: var(--slate-600);
-  }
-
-  .action {
-    display: flex;
     flex-shrink: 0;
-    align-items: center;
+  }
+  .number {
+    display: flex;
+    align-items: baseline;
     justify-content: center;
-    padding: 1rem 1.25rem;
-    border-top: 1px solid var(--slate-100);
-    transition: border-color 0.15s var(--ease);
+    gap: 0.12em;
+    padding: 1.75rem 1.5rem 0;
+    font-size: clamp(7rem, 32vw, 11rem);
+    line-height: 0.75;
   }
-  .info-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 100vmax;
-    background-color: var(--slate-50);
-    color: var(--slate-600);
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-    transition: all 0.2s var(--ease);
+  .month {
+    font-size: 0.42em;
   }
-
-  @media (hover: hover) {
-    .race:hover {
-      border-color: var(--red-500);
-      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-    }
-    .race:hover .bib {
-      background-color: var(--red-600);
-    }
-    .race:hover .name {
-      color: var(--red-600);
-    }
-    .race:hover .action {
-      border-color: var(--red-100);
-    }
-    .info-link:hover {
-      background-color: var(--red-500);
-      color: var(--white);
-    }
+  .details {
+    flex-grow: 1;
+    padding: 1.5rem 2.25rem 2.25rem;
+  }
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .info {
+    margin-top: 1.25rem;
+    --button-bg: var(--ink);
+    --button-hover: var(--red);
   }
 
-  @media (min-width: 48rem) {
-    .race {
-      flex-direction: row;
+  [hidden] {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .races {
+      grid-template-columns: repeat(3, 1fr);
     }
-    .bib {
-      flex-direction: column;
-      gap: 0.25rem;
-      min-width: 110px;
-      padding-block: 1.5rem;
-    }
-    .bib-number {
-      display: block;
-    }
-    .bib-day {
-      font-size: 3rem;
-    }
-    .bib-month {
-      font-size: 1rem;
-      line-height: 1.5rem;
-    }
-    .body {
-      padding: 1.5rem;
-    }
-    .name {
-      font-size: 1.5rem;
-    }
-    .action {
-      padding-block: 0;
-      border-top: 0;
-      border-left: 1px solid var(--slate-100);
+    .number {
+      font-size: clamp(7rem, 11vw, 9.5rem);
     }
   }
 </style>

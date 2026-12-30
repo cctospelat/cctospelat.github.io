@@ -12,6 +12,8 @@ type Props = Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> & {
   /** Fixed rendered width in CSS px (for small images like logos). */
   width?: number;
   height?: number;
+  /** WebP quality, 0-100 (default 80). */
+  quality?: number;
 };
 
 const { src, sizes, width, height, ...attrs } = Astro.props;
@@ -22,6 +24,6 @@ const image = resolveImage(src);
   width || height ? (
     <Image src={image} width={width} height={height} densities={[1, 2]} {...attrs} />
   ) : (
-    <Image src={image} sizes={sizes ?? '100vw'} widths={[400, 800, 1200, 1600, 2400].filter((w) => w < image.width).concat(image.width)} {...attrs} />
+    <Image src={image} sizes={sizes ?? '100vw'} widths={[400, 750, 1200, 1600, 2400].filter((w) => w < image.width).concat(image.width)} {...attrs} />
   )
 }

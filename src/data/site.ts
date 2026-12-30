@@ -4,10 +4,10 @@ export const JOIN_FORM_URL = 'https://forms.gle/iHmHjzeY1EJfd7GC7';
 export const SECTIONS = [
   { id: 'inicio', label: 'nav.inicio' },
   { id: 'club', label: 'nav.club' },
+  { id: 'patrocinadores', label: 'nav.patrocinadores' },
   { id: 'entrenamiento', label: 'nav.entrenamiento' },
   { id: 'noticias', label: 'nav.noticias' },
   { id: 'calendario', label: 'nav.calendario' },
-  { id: 'patrocinadores', label: 'nav.patrocinadores' },
 ] as const;
 
 /** `icon` is the `d` attribute of a 24x24 filled SVG path. */

@@ -12,7 +12,7 @@ pnpm preview      # Preview the production build locally
 
 ## Architecture
 
-This is an **Astro 7** static site for the C.C. Tospelat running club, using plain CSS and TypeScript. Design tokens, the reset and shared classes (`.container`, `.title`, `.eyebrow`, `.icon`) live in `src/styles/global.css`; everything else is in each component's scoped `<style>`. Dependencies are managed with **pnpm** (see `packageManager` in `package.json`).
+This is an **Astro 7** static site for the C.C. Tospelat running club, using plain CSS and TypeScript. Design tokens, the reset and shared classes (`.container`, `.title`, `.button`, `.icon`) live in `src/styles/global.css`; everything else is in each component's scoped `<style>`. Dependencies are managed with **pnpm** (see `packageManager` in `package.json`).
 
 ### Routing & i18n
 
@@ -34,14 +34,18 @@ Defined in `src/content.config.ts`. Files live in `src/content/<lang>/<folder>/<
 | `fichas` | `3_entrenamientos/fichas` | Exercise cards |
 | `rutas` | `4_rutas` | Running routes |
 | `noticias` | `5_noticias` | News posts (`title`, `date`, `summary`, `image?`) |
-| `calendario` | `6_eventos` | Upcoming races (`title`, `date`, `location`, `distance`, `url?`) |
+
+### Races
+
+Races live in `src/data/carreras.json` (`MM-DD` dates repeated every year, shared by all languages; `dates` overrides the date for a given year). `getRaces` (`src/utils/site-content.ts`) formats them for a language, and `src/utils/races.ts#getUpcomingRaces` picks those in the next 8 days (at least 3). `CalendarSection.astro` runs it at build time and again in the browser, so past races disappear without a new deploy.
 
 ### Images
 
+- All images in `src/assets` are WebP (SVG for vector logos); only the favicons in `public/` are PNG/ICO.
 - Content photos live in `src/assets/fotos/content/...` and are referenced from frontmatter as `/fotos/content/...` (no `src/assets` prefix). `src/utils/images.ts#resolveImage` maps that path to the imported asset (build fails if missing); render them with `src/components/ui/ContentImage.astro` so Astro outputs optimized WebP with `srcset`.
 - Fixed images (logos, kit photos) are imported directly and rendered with `astro:assets` `<Image>`.
-- `public/` only holds files served verbatim at the root path: favicons and language flags (`/logos/flags/<lang>.svg`). The site is deployed to `https://cctospelat.github.io` with no base path.
-- Fonts (Inter, Barlow Condensed) are self-hosted via Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font>` in the layout).
+- `public/` only holds files served verbatim at the root path: favicons. The site is served at `https://cctospelat.com` (GitHub Pages custom domain; `cctospelat.github.io` redirects to it) with no base path.
+- Fonts (Sofia Sans for text, Sofia Sans Extra Condensed italic for headings) are self-hosted via Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font>` in the layout).
 
 ### Adding Content
 
@@ -53,5 +57,10 @@ Generated at build time from the content collections (no manual upkeep):
 
 - `src/pages/llms.txt.ts` → `/llms.txt` (site summary per https://llmstxt.org) and `src/pages/llms-full.txt.ts` → `/llms-full.txt` (all Spanish content as Markdown)
 - `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` (with `hreflang` alternates)
-- `src/components/StructuredData.astro`: schema.org JSON-LD (`SportsOrganization` + one `SportsEvent` per race), injected through the layout's `head` slot. Club facts (email, founding year, location) live in `CLUB` in `src/data/site.ts`
+- `src/components/StructuredData.astro`: schema.org JSON-LD (`SportsOrganization` + one `SportsEvent` per upcoming race at build time), injected through the layout's `head` slot. Club facts (email, founding year, location) live in `CLUB` in `src/data/site.ts`
 - `Layout.astro` emits canonical, `hreflang`, Open Graph and a link to `/llms.txt`
+
+### Deployment
+
+- The public site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`
+- Netlify only builds the pull request previews (`netlify.toml`); it takes the Node version from `.nvmrc` and pnpm from `packageManager`

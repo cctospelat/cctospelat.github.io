@@ -1,6 +1,6 @@
 ---
 nombre: "Rodatge Suau"
-imagen: "/fotos/content/3_entrenamientos/ejercicio_1.png"
+imagen: "/fotos/content/3_entrenamientos/rodaje-suave.webp"
 ejecucion:
   - "Escalfa 5-10 minuts caminant o trotant molt suau"
   - "Manté un ritme conversacional: has de poder parlar amb comoditat"

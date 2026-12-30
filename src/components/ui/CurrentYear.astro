@@ -1,0 +1,13 @@
+---
+// The site is static, so the year rendered at build time would go stale on
+// January 1st. The script corrects it on each visit.
+---
+
+<span data-current-year>{new Date().getFullYear()}</span>
+
+<script>
+  const year = String(new Date().getFullYear());
+  document.querySelectorAll('[data-current-year]').forEach((el) => {
+    el.textContent = year;
+  });
+</script>

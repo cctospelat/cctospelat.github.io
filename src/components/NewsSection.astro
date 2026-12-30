@@ -14,18 +14,14 @@ const news = (await getCollection('noticias', isLang(lang)))
 
 <section id="noticias" class="news">
   <div class="container">
-
-    <div class="header">
-      <SectionHeading label="Club" title={t('news.title')} align="left" />
-      <p class="subtitle">{t('news.subtitle')}</p>
-    </div>
+    <SectionHeading title={t('news.title')} intro={t('news.subtitle')} />
 
     <div class="posts">
-      {news.map((post) => (
+      {news.map((post, i) => (
         <article class="post">
           <div class="media">
             {post.data.image ? (
-              <ContentImage src={post.data.image} alt={post.data.title} sizes="(min-width: 1024px) 368px, (min-width: 768px) 50vw, 100vw" class="cover" />
+              <ContentImage src={post.data.image} alt="" sizes={i === 0 ? '(min-width: 82rem) 790px, (min-width: 70rem) 62vw, 100vw' : '(min-width: 70rem) 380px, (min-width: 48rem) 46vw, 100vw'} class="cover" />
             ) : (
               <div class="cover cover--empty">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -33,74 +29,41 @@ const news = (await getCollection('noticias', isLang(lang)))
                 </svg>
               </div>
             )}
-            <time datetime={post.data.date.toISOString()} class="date">
-              {formatDate(lang, post.data.date, { day: '2-digit', month: 'short', year: 'numeric' })}
-            </time>
           </div>
-          <div class="body">
-            <h3 class="title">
-              <a href={`#noticias-${post.id}`} class="link">
-                <span class="link-area" aria-hidden="true"></span>
-                {post.data.title}
-              </a>
-            </h3>
-            <p class="summary">
-              {post.data.summary}
-            </p>
-            <div class="read-more">
-              {t('news.read_more')}
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-              </svg>
-            </div>
-          </div>
-          {/* Bottom red accent bar */}
-          <div class="accent"></div>
+          <time datetime={post.data.date.toISOString()}>
+            {formatDate(lang, post.data.date, { day: 'numeric', month: 'long', year: 'numeric' })}
+          </time>
+          <h3>
+            <a href={`#noticias-${post.id}`} class="link">
+              <span class="link-area" aria-hidden="true"></span>
+              {post.data.title}
+            </a>
+          </h3>
+          <p class="summary">{post.data.summary}</p>
+          <p class="read-more" aria-hidden="true">{t('news.read_more')}</p>
         </article>
       ))}
     </div>
-
   </div>
 </section>
 
 <style>
   .news {
-    position: relative;
-    padding-block: 6rem;
-    background-color: var(--slate-50);
-  }
-  .header {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    margin-bottom: 3.5rem;
-  }
-  .subtitle {
-    display: none;
-    max-width: 20rem;
-    color: var(--slate-500);
-    text-align: right;
+    padding-block: var(--section-space);
   }
   .posts {
     display: grid;
-    gap: 2rem;
+    gap: 3rem 2rem;
   }
-
   .post {
     position: relative; /* contains .link-area */
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    background-color: var(--white);
-    border: 1px solid var(--slate-100);
-    border-radius: 1rem;
-    transition: all 0.3s var(--ease);
   }
   .media {
-    position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background-color: var(--slate-200);
+    background-color: var(--ink);
   }
   .cover {
     width: 100%;
@@ -109,123 +72,85 @@ const news = (await getCollection('noticias', isLang(lang)))
     transition: scale 0.5s var(--ease);
   }
   .cover--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-image: linear-gradient(to bottom right in oklab, var(--slate-800), var(--slate-900));
-    color: var(--slate-600);
+    display: grid;
+    place-items: center;
+    color: var(--line-dark);
   }
   .cover--empty svg {
     width: 3rem;
     height: 3rem;
   }
-  .date {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 100vmax;
-    background-color: var(--red-500);
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    color: var(--white);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
+  time {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
-
-  .body {
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    padding: 1.5rem;
+  h3 {
+    margin-top: 0.25rem;
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
   }
-  .title {
-    margin-bottom: 0.5rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--slate-800);
-    transition: color 0.15s var(--ease);
+  .link {
+    text-decoration: underline transparent 3px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s var(--ease);
   }
-  .link:focus {
-    outline-style: none;
+  .link:focus-visible {
+    outline: none;
+  }
+  .link:focus-visible .link-area {
+    outline: 3px solid var(--red);
+    outline-offset: 4px;
   }
   .link-area {
     position: absolute;
     inset: 0;
   }
   .summary {
-    display: -webkit-box;
-    flex-grow: 1;
-    margin-bottom: 1rem;
-    overflow: hidden;
-    font-size: 0.875rem;
-    line-height: 1.625;
-    color: var(--slate-600);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    margin-top: 0.6rem;
+    color: var(--muted);
   }
   .read-more {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    margin-top: auto;
-    color: var(--red-500);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-  }
-  .read-more .icon {
-    transition: translate 0.15s var(--ease);
-  }
-  .accent {
-    height: 0.25rem;
-    background-image: linear-gradient(to right in oklab, var(--red-500), var(--rose-400));
-    scale: 0 1;
-    transform-origin: left;
-    transition: scale 0.3s var(--ease);
+    margin-top: 0.75rem;
+    color: var(--red);
+    font-weight: 800;
   }
 
   @media (hover: hover) {
-    .post:hover {
-      border-color: var(--red-100);
-      box-shadow: var(--shadow-2xl);
-      translate: 0 -0.25rem;
-    }
     .post:hover .cover {
-      scale: 1.05;
+      scale: 1.04;
     }
-    .post:hover .title {
-      color: var(--red-500);
-    }
-    .post:hover .read-more .icon {
-      translate: 0.25rem;
-    }
-    .post:hover .accent {
-      scale: 1;
+    .post:hover .link {
+      text-decoration-color: var(--red);
     }
   }
 
   @media (min-width: 48rem) {
-    .header {
-      flex-direction: row;
-      align-items: flex-end;
-    }
-    .subtitle {
-      display: block;
-    }
     .posts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .post:first-child {
+      grid-column: 1 / -1;
+    }
+    .post:first-child h3 {
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      line-height: 1.08;
+    }
   }
 
-  @media (min-width: 64rem) {
+  /* Latest post large on the left, the next two stacked beside it */
+  @media (min-width: 70rem) {
     .posts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .post:first-child {
+      grid-area: 1 / 1 / 3 / 3;
+    }
+    .post:first-child .media {
+      aspect-ratio: 3 / 2;
     }
   }
 </style>

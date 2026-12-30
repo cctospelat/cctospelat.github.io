@@ -1,6 +1,6 @@
 ---
 nombre: "Footing Facile"
-imagen: "/fotos/content/3_entrenamientos/ejercicio_1.png"
+imagen: "/fotos/content/3_entrenamientos/rodaje-suave.webp"
 ejecucion:
   - "Échauffez-vous 5-10 minutes en marchant ou en trottinant très doucement"
   - "Maintenez une allure conversationnelle : vous devez pouvoir parler confortablement"

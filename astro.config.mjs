@@ -3,7 +3,9 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://cctospelat.github.io',
+  site: 'https://cctospelat.com',
+  // The CSS is small: inlining it saves a render-blocking request.
+  build: { inlineStylesheets: 'always' },
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'ca', 'en', 'fr'],
@@ -15,19 +17,21 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      weights: [400, 500, 700, 900],
+      name: 'Sofia Sans',
+      cssVariable: '--font-sofia',
+      weights: [400, 600, 800],
+      styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Barlow Condensed',
-      cssVariable: '--font-barlow',
-      weights: [700, 900],
+      name: 'Sofia Sans Extra Condensed',
+      cssVariable: '--font-sofia-condensed',
+      weights: [900],
+      styles: ['italic'],
       subsets: ['latin'],
-      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+      fallbacks: ['Impact', 'sans-serif'],
     },
   ],
 });

@@ -5,55 +5,27 @@ import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
-<nav class="desktop-nav">
-  {SECTIONS.map(({ id, label }) => (
-    <a href={`#${id}`}>
-      {t(label)}
-      <span class="underline"></span>
-    </a>
-  ))}
+<nav>
+  {SECTIONS.filter(({ id }) => id !== 'inicio').map(({ id, label }) => <a href={`#${id}`}>{t(label)}</a>)}
 </nav>
 
 <style>
-  .desktop-nav {
-    display: none;
-    gap: 2rem;
+  nav {
+    display: flex;
+    gap: clamp(0.9rem, 1.5vw, 1.5rem);
   }
   a {
-    position: relative;
-    padding-block: 0.25rem;
-    color: var(--slate-600);
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transition: color 0.2s var(--ease);
-  }
-  .underline {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 0.125rem;
-    border-radius: 100vmax;
-    background-color: var(--red-500);
-    transition: width 0.3s var(--ease);
+    padding-block: 0.5rem;
+    background: linear-gradient(var(--red), var(--red)) no-repeat 0 calc(100% - 0.25rem) / 0 3px;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-size 0.25s var(--ease);
   }
 
   @media (hover: hover) {
     a:hover {
-      color: var(--red-600);
-    }
-    a:hover .underline {
-      width: 100%;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .desktop-nav {
-      display: flex;
+      background-size: 100% 3px;
     }
   }
 </style>

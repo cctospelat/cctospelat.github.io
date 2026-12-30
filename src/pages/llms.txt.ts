@@ -9,7 +9,7 @@ const date = (d: Date) => d.toISOString().slice(0, 10);
 // Summary of the site for AI agents (https://llmstxt.org). Full text lives in /llms-full.txt.
 export const GET: APIRoute = async ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;
-  const { club, noticias, calendario, rutas, fichas } = await getSiteContent();
+  const { club, noticias, carreras, rutas, fichas } = await getSiteContent();
   const about = club[0];
 
   const text = `# ${CLUB.name}
@@ -36,7 +36,7 @@ ${club.map((e) => `- [${e.data.title}](${abs('/#club')}): ${e.data.subtitle}`).j
 
 ## Próximas carreras
 
-${calendario.map((e) => `- [${e.data.title}](${abs('/#calendario')}): ${date(e.data.date)}, ${e.data.location}, ${e.data.distance}`).join('\n')}
+${carreras.map((r) => `- [${r.title}](${abs('/#calendario')}): ${[r.date, r.location, r.distance].filter(Boolean).join(', ')}`).join('\n')}
 
 ## Noticias
 

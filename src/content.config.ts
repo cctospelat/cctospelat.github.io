@@ -21,7 +21,6 @@ const colaboradores = defineCollection({
   loader: loadFrom('2_colaboradores'),
   schema: z.object({
     title: z.string(),
-    category: z.string(),
     sponsors: z.array(z.object({ name: z.string(), logo: imagePath })),
   }),
 });
@@ -74,15 +73,4 @@ const noticias = defineCollection({
   }),
 });
 
-const calendario = defineCollection({
-  loader: loadFrom('6_eventos'),
-  schema: z.object({
-    title: z.string(),
-    date: z.date(),
-    location: z.string(),
-    distance: z.string(),
-    url: z.url().optional(),
-  }),
-});
-
-export const collections = { club, colaboradores, entrenamiento, fichas, rutas, noticias, calendario };
+export const collections = { club, colaboradores, entrenamiento, fichas, rutas, noticias };

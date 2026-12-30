@@ -4,8 +4,9 @@ import SocialIcons from './header/SocialIcons.astro';
 import LanguageSelector from './header/LanguageSelector.astro';
 import DesktopNav from './header/DesktopNav.astro';
 import MobileMenu from './header/MobileMenu.astro';
-import logo from '../assets/logos/logo1.png';
-import mainSponsor from '../assets/fotos/content/2_colaboradores/sponsors/sponsor_1.png';
+import logo from '../assets/logos/logo1.webp';
+import mainSponsor from '../assets/fotos/content/2_colaboradores/sponsors/sponsor_1.webp';
+import { JOIN_FORM_URL } from '../data/site';
 import { getHomeUrl, getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
@@ -13,26 +14,20 @@ const t = useTranslations(lang);
 ---
 
 <header id="site-header" class="site-header">
-  {/* Social Media Top Bar */}
-  <div class="top-bar">
-    <div class="container">
+  <div class="container bar">
+    <a href={getHomeUrl(lang)} class="home-link">
+      <Image src={logo} alt={t('header.logo_alt')} height={64} densities={[1, 2]} loading="eager" class="logo" />
+    </a>
+    <Image src={mainSponsor} alt="Patrocinador principal: Clínica Balaguer" height={40} densities={[1, 2]} loading="eager" class="sponsor" />
+
+    <div class="desktop">
+      <DesktopNav />
       <SocialIcons />
       <LanguageSelector />
     </div>
-  </div>
 
-  <div class="container">
-    <div class="header-nav">
-      <div class="logos">
-        <a href={getHomeUrl(lang)}>
-          <Image src={logo} alt={t('header.logo_alt')} height={160} densities={[1, 2]} loading="eager" fetchpriority="high" class="header-logo" />
-        </a>
-        <Image src={mainSponsor} alt="Patrocinador principal" height={64} densities={[1, 2]} loading="eager" class="header-sponsor" />
-      </div>
-
-      <DesktopNav />
-      <MobileMenu />
-    </div>
+    <a href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" class="button join">{t('header.join')}</a>
+    <MobileMenu />
   </div>
 </header>
 
@@ -41,114 +36,54 @@ const t = useTranslations(lang);
     position: sticky;
     top: 0;
     z-index: 50;
-    background-color: rgb(255 255 255 / 0.9);
-    border-bottom: 1px solid var(--slate-200);
-    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-    backdrop-filter: blur(12px);
+    background-color: var(--white);
   }
-  .container {
-    --container: 1172px;
-  }
-
-  .top-bar {
-    padding-block: 0.5rem;
-    background-color: var(--slate-950);
-    color: var(--white);
-  }
-  .top-bar .container {
+  .bar {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 2rem;
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    height: var(--header-height);
   }
-
-  .header-nav {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 6rem;
-    transition: all 0.3s var(--ease);
-  }
-  .logos {
-    display: flex;
+  .home-link {
     flex-shrink: 0;
-    align-items: center;
-    gap: 1rem;
   }
-  .header-logo {
+  .logo {
     width: auto;
-    height: 6rem;
-    transition: all 0.3s var(--ease);
-  }
-  .header-sponsor {
-    width: auto;
-    height: 2.5rem;
-    opacity: 0.8;
-    transition: all 0.3s var(--ease);
-  }
-
-  @media (hover: hover) {
-    .header-logo:hover {
-      scale: 1.1;
-    }
-    .header-sponsor:hover {
-      opacity: 1;
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .header-nav,
-    .header-logo {
-      height: 10rem;
-    }
-    .header-sponsor {
-      height: 4rem;
-    }
-    .logos {
-      gap: 1.5rem;
-    }
-  }
-
-  /* Compact header once the page is scrolled */
-  .scrolled .header-nav,
-  .scrolled .header-logo {
     height: 4rem;
   }
-  .scrolled .header-sponsor {
-    height: 2rem;
+  .sponsor {
+    flex-shrink: 0;
+    width: auto;
+    height: 2.25rem;
+    margin-right: auto;
+  }
+  .desktop {
+    display: none;
+    align-items: center;
+    gap: inherit;
+  }
+  .join {
+    flex-shrink: 0;
+    padding: 0.7rem 1.4rem;
+    font-size: 1rem;
   }
 
-  @media (min-width: 640px) {
-    .scrolled .header-nav,
-    .scrolled .header-logo {
-      height: 5rem;
+  @media (max-width: 24rem) {
+    .sponsor {
+      height: 1.75rem;
     }
-    .scrolled .header-sponsor {
+    .join {
+      padding-inline: 1.1rem;
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .desktop {
+      display: flex;
+    }
+    .sponsor {
       height: 2.5rem;
     }
   }
 </style>
-
-<script>
-  const header = document.getElementById('site-header')!;
-
-  // Keep anchor jumps clear of the sticky header, whatever its current height.
-  new ResizeObserver(() => {
-    document.documentElement.style.scrollPaddingTop = `${header.offsetHeight}px`;
-  }).observe(header);
-
-  let ticking = false;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        header.classList.toggle('scrolled', window.scrollY > 50);
-        ticking = false;
-      });
-    },
-    { passive: true },
-  );
-</script>
