@@ -50,31 +50,34 @@ const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
 
   // The site is static, so the races rendered at build time go stale. On each
   // visit there is one bib per upcoming race, filled again with its data.
-  const container = document.querySelector<HTMLElement>('[data-races]')!;
-  const races: Race[] = JSON.parse(document.getElementById('races-data')!.textContent!);
-  const upcoming = getUpcomingRaces(races);
+  // It runs in its own task so that it does not delay the first paint.
+  setTimeout(() => {
+    const container = document.querySelector<HTMLElement>('[data-races]')!;
+    const races: Race[] = JSON.parse(document.getElementById('races-data')!.textContent!);
+    const upcoming = getUpcomingRaces(races);
 
-  const template = container.querySelector('.bib')!;
-  const bibs = upcoming.map((race) => {
-    const bib = template.cloneNode(true) as HTMLElement;
-    const { day, month } = getDayAndMonth(race.date, container.dataset.locale!);
-    const setText = (name: string, text = '') => {
-      bib.querySelector(`[data-${name}]`)!.textContent = text;
-    };
-    setText('location', race.location);
-    setText('distance', race.distance);
-    setText('day', day);
-    setText('month', month);
-    setText('title', race.title);
-    bib.querySelector('time')!.dateTime = race.date;
+    const template = container.querySelector('.bib')!;
+    const bibs = upcoming.map((race) => {
+      const bib = template.cloneNode(true) as HTMLElement;
+      const { day, month } = getDayAndMonth(race.date, container.dataset.locale!);
+      const setText = (name: string, text = '') => {
+        bib.querySelector(`[data-${name}]`)!.textContent = text;
+      };
+      setText('location', race.location);
+      setText('distance', race.distance);
+      setText('day', day);
+      setText('month', month);
+      setText('title', race.title);
+      bib.querySelector('time')!.dateTime = race.date;
 
-    const link = bib.querySelector<HTMLAnchorElement>('.info')!;
-    link.hidden = !race.url;
-    link.href = race.url ?? '';
-    link.ariaLabel = `Info: ${race.title}`;
-    return bib;
+      const link = bib.querySelector<HTMLAnchorElement>('.info')!;
+      link.hidden = !race.url;
+      link.href = race.url ?? '';
+      link.ariaLabel = `Info: ${race.title}`;
+      return bib;
+    });
+    container.replaceChildren(...bibs);
   });
-  container.replaceChildren(...bibs);
 </script>
 
 <style>

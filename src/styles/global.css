@@ -114,6 +114,12 @@ button {
   display: none !important;
 }
 
+/* On a first load, sections below the hero are laid out only when they get near the screen (see Layout.astro) */
+.lazy-sections main > section:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+}
+
 /* Shared classes */
 
 /* Centered page column */

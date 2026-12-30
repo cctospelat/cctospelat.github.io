@@ -46,6 +46,16 @@ const absolute = (path: string) => new URL(path, Astro.site).href;
 				}
 			} catch (e) {}
 		</script>
+		<script is:inline>
+			// Skip the layout of off-screen sections on new visits, for a faster first load.
+			// Jumps to a section need its real position, so links, reloads and the first click or key press turn it off.
+			if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+				document.documentElement.classList.add('lazy-sections');
+				['click', 'keydown'].forEach((type) =>
+					addEventListener(type, () => document.documentElement.classList.remove('lazy-sections'), { capture: true, once: true }),
+				);
+			}
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
