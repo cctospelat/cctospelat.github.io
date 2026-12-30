@@ -35,10 +35,14 @@
 html {
   font-family: var(--font-body);
   line-height: 1.55;
-  scroll-behavior: smooth;
   scroll-padding-top: var(--header-height);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Added once the page has loaded (see Layout.astro) */
+html.smooth-scroll {
+  scroll-behavior: smooth;
 }
 
 /* No page scroll behind the image lightbox */
@@ -210,7 +214,7 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
   *,
   ::before,
