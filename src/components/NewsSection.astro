@@ -87,6 +87,7 @@ const news = (await getCollection('noticias', isLang(lang)))
   }
 
   .post {
+    position: relative; /* contains .link-area */
     display: flex;
     flex-direction: column;
     overflow: hidden;
