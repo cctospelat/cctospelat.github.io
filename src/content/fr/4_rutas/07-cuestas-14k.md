@@ -1,0 +1,14 @@
+---
+nombre: "Côtes 1 - 14K"
+distancia: "14.14 km"
+dificultad: "Modérée"
+desnivel_positivo: 153
+desnivel_negativo: 153
+altitud_maxima: 109
+altitud_minima: 32
+trailrank: 0
+tipo_ruta: "Boucle"
+imagen: "/fotos/content/4_rutas/07-cuestas-14k.webp"
+---
+
+Parcours circulaire de côtes au départ de Moncada, en passant par Massarrojos et Rocafort jusqu'aux environs de la résidence Campolivar, avec retour à Moncada de nouveau par Rocafort et Massarrojos.
