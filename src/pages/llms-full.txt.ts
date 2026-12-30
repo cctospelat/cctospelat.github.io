@@ -7,7 +7,7 @@ const list = (items: readonly string[]) => items.map((i) => `- ${i}`).join('\n')
 
 // Every piece of content on the (Spanish) home page as Markdown, for AI agents.
 export const GET: APIRoute = async () => {
-  const { club, colaboradores, fichas, rutas, noticias, calendario } = await getSiteContent();
+  const { club, colaboradores, fichas, rutas, noticias, carreras } = await getSiteContent();
 
   const sections = [
     `# ${CLUB.name}\n\nClub de running de ${CLUB.locality} (${CLUB.region}, España), fundado en ${CLUB.foundingDate}.\n\n- Contacto: ${CLUB.email}\n- Hacerse socio: ${JOIN_FORM_URL}\n${list(SOCIAL_LINKS.map(({ name, url }) => `${name}: ${url}`))}`,
@@ -38,8 +38,8 @@ export const GET: APIRoute = async () => {
 
     `## Noticias\n\n${noticias.map((e) => `### ${e.data.title} (${date(e.data.date)})\n\n${e.data.summary}\n\n${e.body?.trim() ?? ''}`.trim()).join('\n\n')}`,
 
-    `## Próximas carreras\n\n${calendario
-      .map((e) => `### ${e.data.title}\n\n${list([`Fecha: ${date(e.data.date)}`, `Lugar: ${e.data.location}`, `Distancia: ${e.data.distance}`, ...(e.data.url ? [`Más información: ${e.data.url}`] : [])])}\n\n${e.body?.trim() ?? ''}`.trim())
+    `## Próximas carreras\n\n${carreras
+      .map((r) => `### ${r.title}\n\n${list([`Fecha: ${r.date}`, `Lugar: ${r.location}`, ...(r.distance ? [`Distancia: ${r.distance}`] : []), ...(r.url ? [`Más información: ${r.url}`] : [])])}`)
       .join('\n\n')}`,
   ];
 

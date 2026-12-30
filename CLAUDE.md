@@ -34,7 +34,11 @@ Defined in `src/content.config.ts`. Files live in `src/content/<lang>/<folder>/<
 | `fichas` | `3_entrenamientos/fichas` | Exercise cards |
 | `rutas` | `4_rutas` | Running routes |
 | `noticias` | `5_noticias` | News posts (`title`, `date`, `summary`, `image?`) |
-| `calendario` | `6_eventos` | Upcoming races (`title`, `date`, `location`, `distance`, `url?`) |
+| `calendario` | `6_eventos` | One-off events (`title`, `date`, `location`, `distance`, `url?`) |
+
+### Races
+
+Races repeated every year live in `src/data/carreras.json` (`MM-DD` dates, shared by all languages; `dates` overrides the date for a given year). `getRaces` (`src/utils/site-content.ts`) merges them with the one-off events of the `calendario` collection, and `src/utils/races.ts#getUpcomingRaces` picks the next 6. `CalendarSection.astro` runs it at build time and again in the browser, so past races disappear without a new deploy.
 
 ### Images
 
@@ -53,7 +57,7 @@ Generated at build time from the content collections (no manual upkeep):
 
 - `src/pages/llms.txt.ts` → `/llms.txt` (site summary per https://llmstxt.org) and `src/pages/llms-full.txt.ts` → `/llms-full.txt` (all Spanish content as Markdown)
 - `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` (with `hreflang` alternates)
-- `src/components/StructuredData.astro`: schema.org JSON-LD (`SportsOrganization` + one `SportsEvent` per race), injected through the layout's `head` slot. Club facts (email, founding year, location) live in `CLUB` in `src/data/site.ts`
+- `src/components/StructuredData.astro`: schema.org JSON-LD (`SportsOrganization` + one `SportsEvent` per upcoming race at build time), injected through the layout's `head` slot. Club facts (email, founding year, location) live in `CLUB` in `src/data/site.ts`
 - `Layout.astro` emits canonical, `hreflang`, Open Graph and a link to `/llms.txt`
 
 ### Deployment

@@ -112,6 +112,23 @@ Aquí el texto completo de la noticia, en formato libre.
 
 ## Cómo añadir un evento al calendario
 
+La web muestra siempre las 6 próximas carreras y oculta las pasadas. Las de hoy se siguen mostrando hasta el final del día.
+
+### Carreras que se repiten cada año
+
+Están todas en `src/data/carreras.json`, una por línea y comunes a los 4 idiomas. Se repiten cada año en el mismo día y mes:
+
+```json
+{"date": "12-30", "title": "San Silvestre Popular Valenciana", "location": "Valencia", "distance": 5}
+```
+
+- `date` — Mes y día (`MM-DD`), sin año.
+- `dates` — Fecha de un año concreto cuando se conoce y es distinta (opcional). Por ejemplo, `"dates": {"2027": "01-10"}`.
+- `distance` — Kilómetros, con punto decimal (opcional).
+- `url` — Web de la carrera o de la inscripción (opcional). Si está, el dorsal muestra el botón «Info».
+
+### Eventos de una sola vez
+
 1. Crea un fichero `.md` en `src/content/es/6_eventos/` (y en los otros 3 idiomas).
 2. Usa este formato:
 
@@ -129,7 +146,7 @@ url: "https://enlace-inscripcion.com"
 - `date` — Fecha y hora (formato ISO: `AAAA-MM-DDTHH:MM:00.000Z`).
 - `location` — Municipio o instalación.
 - `distance` — Distancia de la prueba.
-- `url` — Enlace a la inscripción (opcional).
+- `url` — Web de la carrera o de la inscripción (opcional). Si está, el dorsal muestra el botón «Info».
 
 ---
 
@@ -199,7 +216,8 @@ El frontmatter contiene la lista `sponsors` (nombre y ruta al logo). Los logos v
 | Quiero... | Fichero a crear/editar |
 |---|---|
 | Añadir una noticia | `src/content/es/5_noticias/nombre.md` |
-| Añadir una carrera | `src/content/es/6_eventos/nombre.md` |
+| Añadir una carrera anual | `src/data/carreras.json` |
+| Añadir un evento de una sola vez | `src/content/es/6_eventos/nombre.md` |
 | Añadir una ruta | `src/content/es/4_rutas/nombre.md` |
 | Editar "Sobre Nosotros" | `src/content/es/1_club/sobre-nosotros.md` |
 | Editar el entrenamiento | `src/content/es/3_entrenamientos/index.md` |

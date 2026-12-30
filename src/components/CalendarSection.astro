@@ -1,51 +1,82 @@
 ---
-import { getCollection, render } from 'astro:content';
 import SectionHeading from './ui/SectionHeading.astro';
-import { formatDate, getLangFromUrl, isLang, useTranslations } from '../i18n/utils';
+import { languages } from '../i18n/ui';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { getDayAndMonth, getUpcomingRaces } from '../utils/races';
+import { getRaces } from '../utils/site-content';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const { locale } = languages[lang];
 
-const races = await Promise.all(
-  (await getCollection('calendario', isLang(lang)))
-    .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf())
-    .slice(0, 10)
-    .map(async (race) => ({ ...race.data, Content: (await render(race)).Content })),
-);
+const races = await getRaces(lang);
+const upcoming = getUpcomingRaces(races).map((race) => ({ ...race, ...getDayAndMonth(race.date, locale) }));
+// `<` is escaped so that no text can close the script element.
+const racesJson = JSON.stringify(races).replaceAll('<', '\\u003c');
 ---
 
 <section id="calendario" class="calendar">
-  <div class="container layout">
+  <div class="container">
     <SectionHeading title={t('calendar.title')} intro={t('calendar.subtitle')} />
 
-    <div class="races">
-      {races.map(({ title, date, location, distance, url, Content }) => (
+    <div class="races" data-races data-locale={locale}>
+      {upcoming.map(({ title, date, day, month, location, distance, url, html }) => (
         <article class="bib">
           <p class="strip">
-            <span>{location}</span>
-            <span>{distance}</span>
+            <span data-location>{location}</span>
+            <span class="distance" data-distance>{distance}</span>
           </p>
-          <time datetime={date.toISOString()} class="title number">
-            {formatDate(lang, date, { day: 'numeric' })}
-            <span class="month">{formatDate(lang, date, { month: 'short' }).replace('.', '')}</span>
+          <time datetime={date} class="title number">
+            <span data-day>{day}</span>
+            <span class="month" data-month>{month}</span>
           </time>
           <div class="details">
-            <h3>{title}</h3>
-            <div class="description">
-              <Content />
-            </div>
-            {url && (
-              <a href={url} target="_blank" rel="noopener noreferrer" class="button info" aria-label={`Info: ${title}`}>
-                Info
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-              </a>
-            )}
+            <h3 data-title>{title}</h3>
+            <div class="description" data-description hidden={!html} set:html={html} />
+            <a href={url} target="_blank" rel="noopener noreferrer" class="button info" aria-label={`Info: ${title}`} hidden={!url}>
+              Info
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+            </a>
           </div>
         </article>
       ))}
     </div>
+    <script type="application/json" id="races-data" is:inline set:html={racesJson} />
   </div>
 </section>
+
+<script>
+  import { getDayAndMonth, getUpcomingRaces, type Race } from '../utils/races';
+
+  // The site is static, so the races rendered at build time go stale. On each
+  // visit the bibs are filled again with the next ones.
+  const container = document.querySelector<HTMLElement>('[data-races]')!;
+  const races: Race[] = JSON.parse(document.getElementById('races-data')!.textContent!);
+  const upcoming = getUpcomingRaces(races);
+
+  container.querySelectorAll<HTMLElement>('.bib').forEach((bib, i) => {
+    const race = upcoming[i];
+    const { day, month } = getDayAndMonth(race.date, container.dataset.locale!);
+    const setText = (name: string, text = '') => {
+      bib.querySelector(`[data-${name}]`)!.textContent = text;
+    };
+    setText('location', race.location);
+    setText('distance', race.distance);
+    setText('day', day);
+    setText('month', month);
+    setText('title', race.title);
+    bib.querySelector('time')!.dateTime = race.date;
+
+    const description = bib.querySelector<HTMLElement>('[data-description]')!;
+    description.innerHTML = race.html ?? '';
+    description.hidden = !race.html;
+
+    const link = bib.querySelector<HTMLAnchorElement>('.info')!;
+    link.hidden = !race.url;
+    link.href = race.url ?? '';
+    link.ariaLabel = `Info: ${race.title}`;
+  });
+</script>
 
 <style>
   .calendar {
@@ -94,6 +125,9 @@ const races = await Promise.all(
     font-weight: 800;
     line-height: 1.2;
   }
+  .distance {
+    flex-shrink: 0;
+  }
   .number {
     display: flex;
     align-items: baseline;
@@ -127,14 +161,16 @@ const races = await Promise.all(
     --button-hover: var(--red);
   }
 
+  [hidden] {
+    display: none;
+  }
+
   @media (min-width: 64rem) {
-    .layout {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 4rem;
-    }
     .races {
-      grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .number {
+      font-size: clamp(7rem, 11vw, 9.5rem);
     }
   }
 </style>

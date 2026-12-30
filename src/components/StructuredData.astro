@@ -6,7 +6,7 @@ import { getSiteContent } from '../utils/site-content';
 
 // schema.org data describing the club and its upcoming races, for search engines and AI agents.
 const lang = getLangFromUrl(Astro.url);
-const { club, calendario } = await getSiteContent(lang);
+const { club, carreras } = await getSiteContent(lang);
 const homeUrl = new URL(getHomeUrl(lang), Astro.site).href;
 
 const organization = {
@@ -29,13 +29,13 @@ const organization = {
   sameAs: SOCIAL_LINKS.map(({ url }) => url),
 };
 
-const events = calendario.map(({ data }) => ({
+const events = carreras.map((race) => ({
   '@type': 'SportsEvent',
-  name: data.title,
-  startDate: data.date.toISOString(),
+  name: race.title,
+  startDate: race.date,
   sport: 'Running',
-  location: { '@type': 'Place', name: data.location },
-  ...(data.url && { url: data.url }),
+  location: { '@type': 'Place', name: race.location },
+  ...(race.url && { url: race.url }),
   organizer: { '@id': organization['@id'] },
 }));
 
