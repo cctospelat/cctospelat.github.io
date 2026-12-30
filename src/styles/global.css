@@ -1,37 +1,24 @@
-/* Design tokens */
+/* Design tokens. Red, black and white are the club colors since 1996; mint is the race bib. */
 :root {
-  --font-body: var(--font-inter), 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-display: var(--font-barlow);
+  --font-body: var(--font-sofia);
+  --font-display: var(--font-sofia-condensed);
 
+  --red: #dc0d17;
+  --red-dark: #a90710;
+  --ink: #0e0b0b;
+  --ink-soft: #1d1818;
   --white: #fff;
-  --slate-50: oklch(98.4% 0.003 247.858);
-  --slate-100: oklch(96.8% 0.007 247.896);
-  --slate-200: oklch(92.9% 0.013 255.508);
-  --slate-300: oklch(86.9% 0.022 252.894);
-  --slate-400: oklch(70.4% 0.04 256.788);
-  --slate-500: oklch(55.4% 0.046 257.417);
-  --slate-600: oklch(44.6% 0.043 257.281);
-  --slate-700: oklch(37.2% 0.044 257.287);
-  --slate-800: oklch(27.9% 0.041 260.031);
-  --slate-900: oklch(20.8% 0.042 265.755);
-  --slate-950: oklch(12.9% 0.042 264.695);
-  --red-100: oklch(93.6% 0.032 17.717);
-  --red-200: oklch(88.5% 0.062 18.334);
-  --red-400: oklch(70.4% 0.191 22.216);
-  --red-500: oklch(63.7% 0.237 25.331);
-  --red-600: oklch(57.7% 0.245 27.325);
-  --rose-400: oklch(71.2% 0.194 13.428);
-  --rose-500: oklch(64.5% 0.246 16.439);
-  --orange-50: oklch(98% 0.016 73.684);
-  --orange-400: oklch(75% 0.183 55.934);
-  --amber-400: oklch(82.8% 0.189 84.429);
-  --emerald-400: oklch(76.5% 0.177 163.223);
-  --emerald-500: oklch(69.6% 0.17 162.48);
+  --mint: #8fe3c8;
 
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  /* Secondary text and hairlines, on white and on black */
+  --muted: #5f5656;
+  --line: #ddd6d6;
+  --muted-dark: #b9afaf;
+  --line-dark: #3b3333;
 
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --header-height: 4.5rem;
+  --section-space: clamp(4.5rem, 10vw, 8.5rem);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Reset */
@@ -47,8 +34,9 @@
 
 html {
   font-family: var(--font-body);
-  line-height: 1.5;
+  line-height: 1.55;
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -62,8 +50,9 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--slate-50);
-  color: var(--slate-800);
+  background-color: var(--white);
+  color: var(--ink);
+  font-size: 1.0625rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -111,55 +100,75 @@ button {
   appearance: button;
 }
 
+:focus-visible {
+  outline: 3px solid var(--focus, var(--red));
+  outline-offset: 3px;
+}
+
+::selection {
+  background-color: var(--red);
+  color: var(--white);
+}
+
 [hidden] {
   display: none !important;
 }
 
 /* Shared classes */
 
-/* Centered page column; set `--container` to change its maximum width. */
+/* Centered page column */
 .container {
-  max-width: var(--container, 72rem);
+  width: 100%;
+  max-width: 82rem;
   margin-inline: auto;
-  padding-inline: 1.25rem;
-}
-.container--narrow {
-  --container: 56rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
-@media (min-width: 40rem) {
-  .container {
-    padding-inline: 1.5rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .container {
-    padding-inline: 2rem;
-  }
-}
-
-/* Headings in the display font */
+/* Display type: heavy, condensed and slanted like the club logo */
 .title {
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 900;
-  letter-spacing: 0.025em;
+  line-height: 0.95;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
-/* Small spaced-out label above or next to a heading */
-.eyebrow {
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.25rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+/* Slanted call to action; set `--button-bg`, `--button-hover` and `--button-color` per context. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.75rem;
+  background-color: var(--button-bg, var(--red));
+  color: var(--button-color, var(--white));
+  clip-path: polygon(0.8rem 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
+  font-weight: 800;
+  line-height: 1.25;
+  transition: background-color 0.2s var(--ease);
+}
+.button:focus-visible {
+  outline-offset: -6px;
+  outline-color: currentcolor;
+}
+.button .icon {
+  flex-shrink: 0;
+  transition: translate 0.2s var(--ease);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--button-hover, var(--red-dark));
+  }
+  .button:hover .icon {
+    translate: 0.25rem;
+  }
 }
 
 .icon {
-  width: 1rem;
-  height: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .sr-only {
@@ -173,21 +182,29 @@ button {
 }
 
 /* Text rendered from Markdown */
-.club-prose p {
-  margin-bottom: 1.5rem;
-  line-height: 1.8;
-  color: #334155;
-  font-size: 1.0625rem;
-  font-weight: 500;
+.club-prose {
+  max-width: 62ch;
 }
-.club-prose p:last-child {
-  margin-bottom: 0;
+.club-prose p + p {
+  margin-top: 1.25em;
 }
 .club-prose strong {
-  color: #1e293b;
-  font-weight: 700;
+  font-weight: 800;
 }
 .club-prose a {
-  color: rgb(239 68 68);
+  color: var(--red);
+  font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
 }

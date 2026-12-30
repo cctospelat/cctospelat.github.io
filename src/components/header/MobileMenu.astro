@@ -1,4 +1,6 @@
 ---
+import LanguageSelector from './LanguageSelector.astro';
+import SocialIcons from './SocialIcons.astro';
 import { SECTIONS } from '../../data/site';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 
@@ -18,32 +20,28 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 </div>
 
 <div id="mobile-menu" class="menu" hidden>
-  <div class="links">
+  <div class="title links">
     {SECTIONS.map(({ id, label }) => (
       <a href={`#${id}`}>{t(label)}</a>
     ))}
   </div>
+  <div class="extras">
+    <LanguageSelector />
+    <SocialIcons />
+  </div>
 </div>
 
 <style>
-  .menu-toggle {
-    display: flex;
-    align-items: center;
-  }
   button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    border-radius: 0.375rem;
-    color: var(--slate-500);
-  }
-  button:focus {
-    outline-style: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
   }
   button svg {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2rem;
+    height: 2rem;
   }
   [aria-expanded='false'] .icon-close,
   [aria-expanded='true'] .icon-open {
@@ -51,44 +49,43 @@ const t = useTranslations(getLangFromUrl(Astro.url));
   }
 
   .menu {
+    --social-hover: var(--mint);
+    --language-bg: var(--white);
+    --language-color: var(--ink);
+    --focus: var(--mint);
     position: absolute;
     top: 100%;
     left: 0;
     width: 100%;
-    background-color: var(--white);
-    border-bottom: 1px solid var(--slate-200);
-    box-shadow: var(--shadow-lg);
+    max-height: calc(100dvh - var(--header-height));
+    padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 2rem;
+    overflow-y: auto;
+    background-color: var(--ink);
+    color: var(--white);
   }
   .links {
     display: grid;
-    gap: 0.25rem;
-    padding: 0.5rem 0.5rem 0.75rem;
+    font-size: clamp(2.75rem, 13vw, 4rem);
   }
   .links a {
-    padding: 0.75rem;
-    border-radius: 0.375rem;
-    color: var(--slate-800);
-    font-weight: 500;
+    padding-block: 0.12em;
+  }
+  .extras {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-dark);
   }
 
   @media (hover: hover) {
-    button:hover {
-      background-color: var(--slate-100);
-      color: var(--slate-700);
-    }
     .links a:hover {
-      background-color: var(--orange-50);
-      color: var(--red-600);
+      color: var(--mint);
     }
   }
 
-  @media (min-width: 40rem) {
-    .links {
-      padding-inline: 0.75rem;
-    }
-  }
-
-  @media (min-width: 48rem) {
+  @media (min-width: 72rem) {
     .menu-toggle,
     .menu {
       display: none;
@@ -109,5 +106,10 @@ const t = useTranslations(getLangFromUrl(Astro.url));
   // Close the menu after following one of its links
   menu.addEventListener('click', (e) => {
     if ((e.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    setOpen(false);
+    button.focus();
   });
 </script>

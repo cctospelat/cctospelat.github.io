@@ -8,26 +8,30 @@ type Props = CollectionEntry<'rutas'>['data'];
 const ruta = Astro.props;
 const t = useTranslations(getLangFromUrl(Astro.url));
 
-function difficultyClass(dificultad: string) {
-  const d = dificultad.toLowerCase();
-  if (['baj', 'fàcil', 'easy', 'facile'].some((s) => d.includes(s))) return 'difficulty--low';
-  if (['med', 'mit', 'moy'].some((s) => d.includes(s))) return 'difficulty--medium';
-  if (['alt', 'hig', 'hau'].some((s) => d.includes(s))) return 'difficulty--high';
-  return undefined;
+/** Difficulty as 1-4 bars, from the translated label (accents ignored). */
+function difficultyLevel(dificultad: string) {
+  const d = dificultad.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  if (['baj', 'baix', 'fac', 'faible', 'easy', 'low'].some((s) => d.includes(s))) return 1;
+  if (['med', 'mod', 'mit', 'moy'].some((s) => d.includes(s))) return 2;
+  if (['alt', 'hig', 'hau', 'dif', 'hard'].some((s) => d.includes(s))) return 3;
+  return 4;
 }
 
+const level = difficultyLevel(ruta.dificultad);
+const [, distance, unit] = ruta.distancia.match(/^([\d.,]+)\s*(.*)$/) ?? [, ruta.distancia, ''];
+
 const stats = [
-  { label: t('rutas.distancia'), value: ruta.distancia },
-  { label: t('rutas.tipo'), value: ruta.tipo_ruta },
-  { label: t('rutas.desnivel_pos'), value: `+${ruta.desnivel_positivo} m`, trend: 'up' },
-  { label: t('rutas.desnivel_neg'), value: `-${ruta.desnivel_negativo} m`, trend: 'down' },
+  { label: t('rutas.desnivel_pos'), value: `+${ruta.desnivel_positivo} m` },
+  { label: t('rutas.desnivel_neg'), value: `-${ruta.desnivel_negativo} m` },
   { label: t('rutas.altitud_max'), value: `${ruta.altitud_maxima} m` },
   { label: t('rutas.altitud_min'), value: `${ruta.altitud_minima} m` },
+  { label: t('rutas.tipo'), value: ruta.tipo_ruta },
+  ...(ruta.trailrank ? [{ label: t('rutas.trailrank'), value: String(ruta.trailrank) }] : []),
 ];
 ---
 
-<article class="card">
-  <CardImage src={ruta.imagen} alt={ruta.nombre} sizes="(min-width: 1280px) 368px, (min-width: 768px) 50vw, 100vw">
+<article class="route">
+  <CardImage src={ruta.imagen} alt={ruta.nombre} sizes="(min-width: 82rem) 390px, (min-width: 70rem) 31vw, (min-width: 44rem) 46vw, 100vw">
     <svg slot="placeholder" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 17l4-8 4 4 3-6 4 10"/><circle cx="18" cy="5" r="2"/>
     </svg>
@@ -35,242 +39,143 @@ const stats = [
 
   <div class="body">
     <div class="header">
-      <h4 class="title">{ruta.nombre}</h4>
-      <span class:list={['difficulty', difficultyClass(ruta.dificultad)]}>
+      <p class="title distance">
+        <span class="sr-only">{t('rutas.distancia')}:</span>
+        {distance}<span class="unit"> {unit}</span>
+      </p>
+      <p class="difficulty">
+        <span class="bars" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span class:list={{ on: n <= level }} />)}</span>
         {ruta.dificultad}
-      </span>
+      </p>
     </div>
 
+    <h4>{ruta.nombre}</h4>
     <dl class="stats">
-      {stats.map(({ label, value, trend }) => (
+      {stats.map(({ label, value }) => (
         <div>
-          <dt class="label">{label}</dt>
-          <dd class={trend}>{value}</dd>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
         </div>
       ))}
     </dl>
 
-    {ruta.trailrank !== undefined && (
-      <div class="trailrank">
-        <div class="gauge">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#334155" stroke-width="3"/>
-            <circle
-              cx="18" cy="18" r="15.9" fill="none"
-              stroke="#ef4444" stroke-width="3"
-              stroke-dasharray={`${ruta.trailrank} ${100 - ruta.trailrank}`}
-              stroke-linecap="round"
-            />
-          </svg>
-          <span class="gauge-value">{ruta.trailrank}</span>
-        </div>
-        <div>
-          <p class="trailrank-label">{t('rutas.trailrank')}</p>
-          <p class="trailrank-source">wikiloc.com</p>
-        </div>
-      </div>
-    )}
-
     {ruta.puntos_interes && ruta.puntos_interes.length > 0 && (
       <div class="places">
-        <p class="label">{t('rutas.poi')}</p>
+        <p>{t('rutas.poi')}</p>
         <ul>
-          {ruta.puntos_interes.map((poi) => (
-            <li>
-              <span class="dot"></span>
-              {poi}
-            </li>
-          ))}
+          {ruta.puntos_interes.map((poi) => <li>{poi}</li>)}
         </ul>
       </div>
     )}
 
     {ruta.wikiloc_url && (
-      <a
-        href={ruta.wikiloc_url}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="wikiloc"
-      >
-        {t('rutas.ver_wikiloc')}
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </a>
+      <a href={ruta.wikiloc_url} target="_blank" rel="noopener noreferrer" class="wikiloc">{t('rutas.ver_wikiloc')}</a>
     )}
   </div>
 </article>
 
 <style>
-  .card {
+  .route {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    background-color: var(--slate-950);
-    border: 1px solid color-mix(in oklab, var(--slate-700) 60%, transparent);
-    border-top: 2px solid color-mix(in oklab, var(--red-500) 60%, transparent);
-    border-radius: 1rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    transition: border-color 0.3s var(--ease);
+    background-color: var(--ink-soft);
   }
   .body {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    padding: 1.25rem;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 
   .header {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    gap: 1rem;
   }
-  .title {
-    font-size: 1.125rem;
-    line-height: 1.25;
-    color: var(--white);
+  .distance {
+    font-size: 5rem;
+    line-height: 0.8;
+  }
+  .unit {
+    font-size: 0.45em;
   }
   .difficulty {
-    --level: var(--red-400);
-    flex-shrink: 0;
-    padding: 0.25rem 0.5rem;
-    background-color: color-mix(in oklab, var(--level) 10%, transparent);
-    border: 1px solid color-mix(in oklab, var(--level) 30%, transparent);
-    border-radius: 0.5rem;
-    color: var(--level);
-    font-weight: 700;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
+    display: grid;
+    justify-items: end;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
   }
-  .difficulty--low {
-    --level: var(--emerald-400);
+  .bars {
+    display: flex;
+    gap: 0.2rem;
   }
-  .difficulty--medium {
-    --level: var(--amber-400);
+  .bars span {
+    width: 0.55rem;
+    height: 1.25rem;
+    background-color: var(--line-dark);
+    transform: skewX(-14deg);
   }
-  .difficulty--high {
-    --level: var(--orange-400);
+  .bars .on {
+    background-color: var(--mint);
   }
 
-  .label {
-    color: var(--slate-500);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+  h4 {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+    font-weight: 800;
   }
   .stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem 1rem;
-    margin-bottom: 1rem;
+    column-gap: 1.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
   }
-  .stats dt {
-    margin-bottom: 0.125rem;
-  }
-  .stats dd {
-    color: var(--white);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-  }
-  .stats .up {
-    color: var(--emerald-400);
-  }
-  .stats .down {
-    color: var(--red-400);
-  }
-
-  .trailrank {
+  .stats div {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    background-color: color-mix(in oklab, var(--slate-800) 80%, transparent);
-    border-radius: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 0.5rem;
+    padding-block: 0.45rem;
+    border-top: 1px solid var(--line-dark);
   }
-  .gauge {
-    position: relative;
-    flex-shrink: 0;
-    width: 2.5rem;
-    height: 2.5rem;
+  .stats div:nth-child(n + 5) {
+    grid-column: 1 / -1;
   }
-  .gauge svg {
-    rotate: -90deg;
+  dt {
+    color: var(--muted-dark);
   }
-  .gauge-value {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--white);
-    font-weight: 900;
-  }
-  .trailrank-label {
-    color: var(--slate-400);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .trailrank-source {
-    color: var(--white);
-    font-weight: 500;
+  dd {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
   }
 
   .places {
-    margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid var(--slate-700);
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--line-dark);
+    font-size: 0.9375rem;
   }
-  .places .label {
-    margin-bottom: 0.5rem;
+  .places p {
+    color: var(--muted-dark);
   }
-  .places ul {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .places li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--slate-300);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-  }
-  .dot {
-    flex-shrink: 0;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 50%;
-    background-color: var(--red-500);
-  }
-
   .wikiloc {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    padding: 0.625rem 1rem;
-    background-color: color-mix(in oklab, var(--red-500) 10%, transparent);
-    border: 1px solid color-mix(in oklab, var(--red-500) 30%, transparent);
-    border-radius: 0.75rem;
-    color: var(--red-400);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-    transition: background-color 0.15s var(--ease);
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+    transition: color 0.2s var(--ease);
   }
 
   @media (hover: hover) {
-    .card:hover {
-      border-color: color-mix(in oklab, var(--red-500) 50%, transparent);
-      border-top-color: var(--red-500);
-    }
     .wikiloc:hover {
-      background-color: color-mix(in oklab, var(--red-500) 20%, transparent);
+      color: var(--mint);
     }
   }
 </style>

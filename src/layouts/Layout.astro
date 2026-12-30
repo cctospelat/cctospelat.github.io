@@ -66,8 +66,8 @@ const absolute = (path: string) => new URL(path, Astro.site).href;
 		<meta property="og:url" content={absolute(getHomeUrl(lang))} />
 		<meta property="og:locale" content={languages[lang].locale.replace('-', '_')} />
 		<slot name="head" />
-		<Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
-		<Font cssVariable="--font-barlow" preload={[{ weight: 900 }]} />
+		<Font cssVariable="--font-sofia" preload={[{ weight: 400 }]} />
+		<Font cssVariable="--font-sofia-condensed" preload />
 	</head>
 	<body>
 		<slot />

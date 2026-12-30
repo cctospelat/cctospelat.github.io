@@ -15,52 +15,33 @@ const races = await Promise.all(
 ---
 
 <section id="calendario" class="calendar">
-  <div class="container container--narrow">
-
-    <SectionHeading label={t('calendar.label')} title={t('calendar.title')} class="heading">
-      <p class="subtitle">{t('calendar.subtitle')}</p>
-    </SectionHeading>
+  <div class="container layout">
+    <SectionHeading title={t('calendar.title')} intro={t('calendar.subtitle')} />
 
     <div class="races">
-      {races.map(({ title, date, location, distance, url, Content }, index) => (
-        <div class="race">
-          {/* Race number + date block, bib style */}
-          <time datetime={date.toISOString()} class="bib">
-            <span class="bib-number">#{String(index + 1).padStart(2, '0')}</span>
-            <span class="bib-day">{formatDate(lang, date, { day: '2-digit' })}</span>
-            <span class="bib-month">{formatDate(lang, date, { month: 'short' })}</span>
+      {races.map(({ title, date, location, distance, url, Content }) => (
+        <article class="bib">
+          <p class="strip">
+            <span>{location}</span>
+            <span>{distance}</span>
+          </p>
+          <time datetime={date.toISOString()} class="title number">
+            {formatDate(lang, date, { day: 'numeric' })}
+            <span class="month">{formatDate(lang, date, { month: 'short' }).replace('.', '')}</span>
           </time>
-
-          <div class="body">
-            <h3 class="title name">
-              {url ? <a href={url} target="_blank" rel="noopener noreferrer">{title}</a> : title}
-            </h3>
-
-            <div class="facts">
-              <div class="fact">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon--place" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                {location}
-              </div>
-              <div class="fact">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon--distance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg>
-                <span class="distance">{distance}</span>
-              </div>
-            </div>
-
+          <div class="details">
+            <h3>{title}</h3>
             <div class="description">
               <Content />
             </div>
-          </div>
-
-          {url && (
-            <div class="action">
-              <a href={url} target="_blank" rel="noopener noreferrer" class="info-link">
+            {url && (
+              <a href={url} target="_blank" rel="noopener noreferrer" class="button info" aria-label={`Info: ${title}`}>
                 Info
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"></path><path d="m21 3-9 9"></path><path d="M15 3h6v6"></path></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
               </a>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </article>
       ))}
     </div>
   </div>
@@ -68,192 +49,92 @@ const races = await Promise.all(
 
 <style>
   .calendar {
-    position: relative;
-    padding-block: 6rem;
-    background-color: var(--white);
-  }
-  .heading {
-    margin-bottom: 4rem;
-  }
-  .subtitle {
-    margin-top: 1.5rem;
-    color: var(--slate-500);
+    --focus: var(--white);
+    padding-block: var(--section-space);
+    background:
+      linear-gradient(
+        188deg,
+        transparent 62%,
+        rgb(14 11 11 / 0.18) 62% 65%,
+        transparent 65% 71%,
+        rgb(14 11 11 / 0.32) 71% 77%,
+        transparent 77% 82%,
+        rgb(14 11 11 / 0.5) 82%
+      )
+      var(--red);
+    color: var(--white);
   }
   .races {
     display: grid;
-    gap: 1rem;
+    gap: 2rem;
   }
 
-  .race {
+  /* Each race is a bib pinned to the shirt */
+  .bib {
+    --pin: radial-gradient(circle at center, var(--red-dark) 0.28rem, transparent 0.32rem);
     position: relative;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    background-color: var(--white);
-    border: 2px solid var(--slate-100);
-    border-radius: 1rem;
-    transition: all 0.3s var(--ease);
+    max-width: 34rem;
+    background:
+      var(--pin) 0.5rem 0.5rem / 1.25rem 1.25rem no-repeat,
+      var(--pin) calc(100% - 0.5rem) 0.5rem / 1.25rem 1.25rem no-repeat,
+      var(--pin) 0.5rem calc(100% - 0.5rem) / 1.25rem 1.25rem no-repeat,
+      var(--pin) calc(100% - 0.5rem) calc(100% - 0.5rem) / 1.25rem 1.25rem no-repeat,
+      linear-gradient(var(--mint) 4rem, var(--white) 4rem);
+    color: var(--ink);
   }
-
-  .bib {
+  .strip {
     display: flex;
-    flex-shrink: 0;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 1.5rem;
-    background-color: var(--red-500);
-    color: var(--white);
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    transition: background-color 0.15s var(--ease);
+    height: 4rem;
+    padding-inline: 2.25rem;
+    font-weight: 800;
+    line-height: 1.2;
   }
-  .bib-number {
-    display: none;
-    font-size: 0.75rem;
-    font-weight: 900;
-    line-height: 1rem;
-    letter-spacing: 0.1em;
-    color: var(--red-200);
-  }
-  .bib-day {
-    font-size: 2.25rem;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .bib-month {
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.1em;
-    color: var(--red-200);
-  }
-
-  .body {
+  .number {
     display: flex;
-    flex-direction: column;
-    flex-grow: 1;
+    align-items: baseline;
     justify-content: center;
-    padding: 1.25rem;
+    gap: 0.12em;
+    padding: 1.75rem 1.5rem 0;
+    font-size: clamp(7rem, 32vw, 11rem);
+    line-height: 0.75;
   }
-  .name {
-    margin-bottom: 0.5rem;
-    font-size: 1.25rem;
-    line-height: 1.25;
-    color: var(--slate-800);
-    transition: color 0.15s var(--ease);
+  .month {
+    font-size: 0.42em;
   }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem 1rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.25rem;
-    color: var(--slate-500);
+  .details {
+    flex-grow: 1;
+    padding: 1.5rem 2.25rem 2.25rem;
   }
-  .fact {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-  }
-  .fact .icon {
-    flex-shrink: 0;
-  }
-  .icon--place {
-    color: var(--emerald-500);
-  }
-  .icon--distance {
-    color: var(--red-400);
-  }
-  .distance {
-    font-weight: 700;
-    color: var(--slate-700);
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-wrap: balance;
   }
   .description {
-    font-size: 0.875rem;
-    line-height: 1.625;
-    color: var(--slate-600);
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .info {
+    margin-top: 1.25rem;
+    --button-bg: var(--ink);
+    --button-hover: var(--red);
   }
 
-  .action {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem 1.25rem;
-    border-top: 1px solid var(--slate-100);
-    transition: border-color 0.15s var(--ease);
-  }
-  .info-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 100vmax;
-    background-color: var(--slate-50);
-    color: var(--slate-600);
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.25rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-    transition: all 0.2s var(--ease);
-  }
-
-  @media (hover: hover) {
-    .race:hover {
-      border-color: var(--red-500);
-      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  @media (min-width: 64rem) {
+    .layout {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
     }
-    .race:hover .bib {
-      background-color: var(--red-600);
-    }
-    .race:hover .name {
-      color: var(--red-600);
-    }
-    .race:hover .action {
-      border-color: var(--red-100);
-    }
-    .info-link:hover {
-      background-color: var(--red-500);
-      color: var(--white);
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .race {
-      flex-direction: row;
-    }
-    .bib {
-      flex-direction: column;
-      gap: 0.25rem;
-      min-width: 110px;
-      padding-block: 1.5rem;
-    }
-    .bib-number {
-      display: block;
-    }
-    .bib-day {
-      font-size: 3rem;
-    }
-    .bib-month {
-      font-size: 1rem;
-      line-height: 1.5rem;
-    }
-    .body {
-      padding: 1.5rem;
-    }
-    .name {
-      font-size: 1.5rem;
-    }
-    .action {
-      padding-block: 0;
-      border-top: 0;
-      border-left: 1px solid var(--slate-100);
+    .races {
+      grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
     }
   }
 </style>

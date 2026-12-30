@@ -30,14 +30,13 @@
     display: flex;
   }
   dialog::backdrop {
-    background-color: rgb(0 0 0 / 0.8);
-    backdrop-filter: blur(8px);
+    background-color: rgb(14 11 11 / 0.94);
   }
   button {
     position: absolute;
     top: 1rem;
     right: 1rem;
-    color: rgb(255 255 255 / 0.8);
+    color: var(--white);
     transition: color 0.15s var(--ease);
   }
   button svg {
@@ -48,14 +47,12 @@
     width: 100%;
     max-width: 64rem;
     max-height: 90vh;
-    border-radius: 0.75rem;
-    box-shadow: var(--shadow-2xl);
     object-fit: contain;
   }
 
   @media (hover: hover) {
     button:hover {
-      color: var(--white);
+      color: var(--mint);
     }
   }
 </style>

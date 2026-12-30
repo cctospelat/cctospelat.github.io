@@ -12,7 +12,7 @@ pnpm preview      # Preview the production build locally
 
 ## Architecture
 
-This is an **Astro 7** static site for the C.C. Tospelat running club, using plain CSS and TypeScript. Design tokens, the reset and shared classes (`.container`, `.title`, `.eyebrow`, `.icon`) live in `src/styles/global.css`; everything else is in each component's scoped `<style>`. Dependencies are managed with **pnpm** (see `packageManager` in `package.json`).
+This is an **Astro 7** static site for the C.C. Tospelat running club, using plain CSS and TypeScript. Design tokens, the reset and shared classes (`.container`, `.title`, `.button`, `.icon`) live in `src/styles/global.css`; everything else is in each component's scoped `<style>`. Dependencies are managed with **pnpm** (see `packageManager` in `package.json`).
 
 ### Routing & i18n
 
@@ -41,7 +41,7 @@ Defined in `src/content.config.ts`. Files live in `src/content/<lang>/<folder>/<
 - Content photos live in `src/assets/fotos/content/...` and are referenced from frontmatter as `/fotos/content/...` (no `src/assets` prefix). `src/utils/images.ts#resolveImage` maps that path to the imported asset (build fails if missing); render them with `src/components/ui/ContentImage.astro` so Astro outputs optimized WebP with `srcset`.
 - Fixed images (logos, kit photos) are imported directly and rendered with `astro:assets` `<Image>`.
 - `public/` only holds files served verbatim at the root path: favicons and language flags (`/logos/flags/<lang>.svg`). The site is deployed to `https://cctospelat.github.io` with no base path.
-- Fonts (Inter, Barlow Condensed) are self-hosted via Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font>` in the layout).
+- Fonts (Sofia Sans for text, Sofia Sans Extra Condensed italic for headings) are self-hosted via Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font>` in the layout).
 
 ### Adding Content
 
