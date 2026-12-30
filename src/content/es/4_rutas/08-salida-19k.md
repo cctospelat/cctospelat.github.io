@@ -15,6 +15,7 @@ puntos_interes:
   - "4.Fuente Foios"
   - "5.Fuente Gafaüt"
 imagen: "/fotos/content/4_rutas/08-salida-19k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-19k-1-261412081"
 ---
 
 Ruta circular con salida desde Moncada en dirección a Vinalesa, siguiendo el barranco del Carraixet por Bonrepòs i Mirambell y Tavernes Blanques hasta Alboraya; regreso por la Vía Xurra, Meliana, Foios y Vinalesa hasta Moncada.

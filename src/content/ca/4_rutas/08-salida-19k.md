@@ -15,6 +15,7 @@ puntos_interes:
   - "4.Font Foios"
   - "5.Font Gafaüt"
 imagen: "/fotos/content/4_rutas/08-salida-19k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-19k-1-261412081"
 ---
 
 Ruta circular amb eixida des de Moncada en direcció a Vinalesa, seguint el barranc del Carraixet per Bonrepòs i Mirambell i Tavernes Blanques fins a Alboraia; tornada per la Via Xurra, Meliana, Foios i Vinalesa fins a Moncada.

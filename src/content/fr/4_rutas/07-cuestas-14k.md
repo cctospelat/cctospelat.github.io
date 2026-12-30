@@ -9,6 +9,7 @@ altitud_minima: 32
 trailrank: 0
 tipo_ruta: "Boucle"
 imagen: "/fotos/content/4_rutas/07-cuestas-14k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-14k-1-261411734"
 ---
 
 Parcours circulaire de côtes au départ de Moncada, en passant par Massarrojos et Rocafort jusqu'aux environs de la résidence Campolivar, avec retour à Moncada de nouveau par Rocafort et Massarrojos.

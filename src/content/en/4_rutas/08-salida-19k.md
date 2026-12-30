@@ -15,6 +15,7 @@ puntos_interes:
   - "4.Fountain Foios"
   - "5.Fountain Gafaüt"
 imagen: "/fotos/content/4_rutas/08-salida-19k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-19k-1-261412081"
 ---
 
 A circular route starting from Moncada towards Vinalesa, following the Carraixet ravine past Bonrepòs i Mirambell and Tavernes Blanques to Alboraya; return along the Vía Xurra through Meliana, Foios and Vinalesa to Moncada.
