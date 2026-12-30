@@ -7,7 +7,7 @@ const currentLang = getLangFromUrl(Astro.url);
 
 <div class="languages">
   {(Object.entries(languages) as [Lang, (typeof languages)[Lang]][]).map(([lang, { name }]) => (
-    <a href={getHomeUrl(lang)} title={name} aria-label={name} lang={lang} aria-current={lang === currentLang ? 'true' : undefined}>
+    <a href={getHomeUrl(lang)} title={name} lang={lang} aria-current={lang === currentLang ? 'true' : undefined}>
       {lang.toUpperCase()}
     </a>
   ))}

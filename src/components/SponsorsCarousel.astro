@@ -29,7 +29,7 @@ const { Content } = await render(entry);
         <div class="logos" aria-hidden={duplicate ? 'true' : undefined}>
           {sponsors.map((sponsor) => (
             <div class="sponsor">
-              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={96} class="logo" loading="lazy" />
+              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={80} class="logo" loading="lazy" />
             </div>
           ))}
         </div>

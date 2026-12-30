@@ -44,27 +44,27 @@ src/data/carreras.json       ← Carreras del calendario (comunes a los 4 idioma
 
 ## Dónde poner las imágenes
 
-Las imágenes se colocan dentro de `src/assets/fotos/content/`, en la subcarpeta de su sección. Al compilar, Astro las optimiza automáticamente (las convierte a WebP y genera varios tamaños), así que se pueden subir en buena calidad (PNG, JPG o WebP):
+Las imágenes se colocan dentro de `src/assets/fotos/content/`, en la subcarpeta de su sección. Guárdalas en formato **WebP** y en buena calidad (puedes convertir un PNG o JPG con [Squoosh](https://squoosh.app)). Al compilar, Astro genera automáticamente los tamaños que necesita la web:
 
 ```
 src/assets/fotos/content/
   1_club/          ← Fotos del club y equipaciones
   2_colaboradores/
-    sponsors/      ← Logos de los patrocinadores (PNG, o SVG si es vectorial)
+    sponsors/      ← Logos de los patrocinadores (WebP, o SVG si es vectorial)
   3_entrenamientos/
   4_rutas/         ← Mapas e imágenes de las rutas
   5_noticias/      ← Fotos de las noticias
 ```
 
-En el fichero `.md`, la ruta siempre empieza por `/fotos/content/` (sin `src/assets`). Por ejemplo, una imagen guardada en `src/assets/fotos/content/5_noticias/foto.jpg` se referencia como:
+En el fichero `.md`, la ruta siempre empieza por `/fotos/content/` (sin `src/assets`). Por ejemplo, una imagen guardada en `src/assets/fotos/content/5_noticias/foto.webp` se referencia como:
 
 ```
-image: "/fotos/content/5_noticias/foto.jpg"
+image: "/fotos/content/5_noticias/foto.webp"
 ```
 
 Si la imagen no existe, la compilación falla indicando la ruta que falta.
 
-> No guardes logos como SVG que solo contienen una imagen PNG incrustada: pesan mucho y no se pueden optimizar. Usa el PNG directamente.
+> No guardes logos como SVG que solo contienen una imagen PNG incrustada: pesan mucho y no se pueden optimizar. Usa un WebP.
 
 ---
 
@@ -78,7 +78,7 @@ Si la imagen no existe, la compilación falla indicando la ruta que falta.
 title: "Título de la noticia"
 date: 2026-06-01
 summary: "Resumen breve que aparece en la tarjeta de noticias."
-image: "/fotos/content/5_noticias/nombre-imagen.jpg"
+image: "/fotos/content/5_noticias/nombre-imagen.webp"
 ---
 
 Aquí el texto completo de la noticia, en formato libre.
@@ -127,7 +127,7 @@ tipo_ruta: "Circular"
 puntos_interes:
   - "Punto de interés 1"
   - "Punto de interés 2"
-imagen: "/fotos/content/4_rutas/nombre-imagen.jpg"
+imagen: "/fotos/content/4_rutas/nombre-imagen.webp"
 wikiloc_url: "https://es.wikiloc.com/rutas-running/..."
 ---
 
