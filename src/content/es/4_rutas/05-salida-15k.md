@@ -9,6 +9,7 @@ altitud_minima: 33
 trailrank: 0
 tipo_ruta: "Circular"
 imagen: "/fotos/content/4_rutas/05-salida-15k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-15k-1-261411858"
 ---
 
 Ruta circular con salida desde Moncada, pasando por el Polideportivo David Casinos y el Polígono Industrial Moncada II, para continuar junto a la urbanización Vall de Flors, cruzar la autovía A-7 y llegar hasta la alquería y torre Bofilla; regreso por el Polígono Industrial Moncada II y Masías hasta Moncada.

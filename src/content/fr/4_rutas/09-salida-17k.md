@@ -12,6 +12,7 @@ puntos_interes:
   - "1.Fontaine Borbotó"
   - "2.Fontaine Pocoyó"
 imagen: "/fotos/content/4_rutas/09-salida-17k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-17k-1-261411914"
 ---
 
 Parcours circulaire au départ de Moncada en direction de Vinalesa, en suivant le ravin du Carraixet jusqu'à la hauteur de Tavernes Blanques, puis par Carpesa et Borbotó, avec retour par Massarrojos jusqu'à Moncada.

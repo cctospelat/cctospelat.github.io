@@ -11,6 +11,7 @@ tipo_ruta: "Loop"
 puntos_interes:
   - "1.Fountain Masías Chapel Park"
 imagen: "/fotos/content/4_rutas/10-salida-9k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-9k-1-261407413"
 ---
 
 A circular route starting from the new Rambleta, covering Avenida del Cementerio, the Los Dolores neighbourhood, Masías metro station, the water tanks and the Capilla park, returning by descending Avenida del Cementerio back to the Rambleta.

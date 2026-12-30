@@ -12,6 +12,7 @@ puntos_interes:
   - "1.Font parc barri del Pilar"
   - "2.Font parc capella de Masies"
 imagen: "/fotos/content/4_rutas/01-salida-9k.webp"
+wikiloc_url: "https://es.wikiloc.com/rutas-carrera/entrenamineto-9k-3-261411560"
 ---
 
 Ruta circular amb eixida des de la nova Rambleta, recorrent l'Av. del Cementeri, barri dels Dolors, el Poliesportiu David Casinos, l'estació de metro de Masies, el Polígon Industrial Moncada II, el parc del barri del Pilar i el parc de la Capella, per a tornar baixant per l'Avinguda del Cementeri fins a la Rambleta.
