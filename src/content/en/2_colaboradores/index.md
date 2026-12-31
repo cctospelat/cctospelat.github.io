@@ -43,6 +43,8 @@ sponsors:
     logo: "/fotos/content/2_colaboradores/sponsors/sponsor_17.webp"
   - name: "Sponsor 18"
     logo: "/fotos/content/2_colaboradores/sponsors/sponsor_18.svg"
+  - name: "Antull Cerveseria"
+    logo: "/fotos/content/2_colaboradores/sponsors/sponsor_19.webp"
 ---
 
 The C.C. Tospelat Running Club wishes to express its deepest gratitude to all the companies, businesses, and collaborators who help sustain this project.
