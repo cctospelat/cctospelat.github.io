@@ -43,6 +43,8 @@ sponsors:
     logo: "/fotos/content/2_colaboradores/sponsors/sponsor_17.webp"
   - name: "Sponsor 18"
     logo: "/fotos/content/2_colaboradores/sponsors/sponsor_18.svg"
+  - name: "Antull Cerveseria"
+    logo: "/fotos/content/2_colaboradores/sponsors/sponsor_19.webp"
 ---
 
 El Club de Running Tos Pelat desitja expressar el seu més profund agraïment a totes les empreses, comerços i col·laboradors que consoliden este projecte.

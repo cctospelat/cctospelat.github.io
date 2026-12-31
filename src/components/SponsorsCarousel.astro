@@ -24,12 +24,13 @@ const { Content } = await render(entry);
 
   <div class="marquee">
     <div class="marquee-track">
-      {/* The list is rendered twice so the -50% translation loops seamlessly */}
+      {/* The list is rendered twice so the -50% translation loops seamlessly.
+          Logos load eagerly: lazy ones only start downloading once they slide into view, leaving blank gaps. */}
       {[false, true].map((duplicate) => (
         <div class="logos" aria-hidden={duplicate ? 'true' : undefined}>
           {sponsors.map((sponsor) => (
             <div class="sponsor">
-              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={80} class="logo" loading="lazy" />
+              <ContentImage src={sponsor.logo} alt={duplicate ? '' : sponsor.name} height={80} class="logo" loading="eager" fetchpriority="low" />
             </div>
           ))}
         </div>
@@ -112,14 +113,14 @@ const { Content } = await render(entry);
       justify-content: center;
       gap: 2rem;
     }
+    .logos {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 2rem;
+    }
     .marquee-track > [aria-hidden] {
       display: none;
-    }
-  }
-
-  @media (hover: hover) {
-    .marquee:hover .marquee-track {
-      animation-play-state: paused;
     }
   }
 </style>
